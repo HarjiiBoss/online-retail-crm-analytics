@@ -77,11 +77,11 @@ Counts from `outputs/raw_cell_types.csv`.
 
 # Data Quality Assessment
 
-Evaluate data quality before making any changes.
+Assessed on the raw layer before any change (`notebooks/02_cleaning_eda.ipynb`).
 
 ## Missing Values
 
-Summary:
+Summary: Customer ID is empty on 243,007 of 1,067,371 lines (22.77%) and Description on 4,382 (0.41%); every other column is filled on every line (`outputs/raw_missing_values.csv`). Under Analysis Rules → Customer population, lines without a Customer ID stay in business totals and are left out of customer analyses; their share of revenue is reported in Phase 2. The raw layer holds 53,628 distinct invoice numbers, 5,305 stock codes, 5,698 descriptions, 5,942 Customer IDs and 43 countries (`outputs/raw_distinct_counts.csv`).
 
 ---
 
@@ -93,7 +93,7 @@ Summary:
 
 ## Invalid Values
 
-Summary:
+Summary: 19,500 invoice numbers arrived as text. All of them are a letter followed by six digits: "C" on 19,494 lines (8,292 invoices), the documented cancellation prefix, and "A" on 6 lines (6 invoices), which the documentation does not mention (`outputs/invoice_prefixes.csv`). Four descriptions arrived as numbers; each looks like a stock code and sits on a line with a price of 0 (three with a negative quantity). Negative quantities, zero and negative prices and the "A" invoices are examined in part 2 of the notebook.
 
 ---
 
@@ -105,13 +105,13 @@ Summary:
 
 ## Inconsistent Categories
 
-Summary:
+Summary: 134,986 stock codes arrived as text. Of these, 128,892 lines (1,652 codes) are five digits followed by letters, the pattern of product variants. The other 6,094 lines hold 63 codes with other patterns (`outputs/stockcodes_other_pattern.csv`), including postage and carriage, manual entries, discounts, samples, bank charges, adjustments, fees, test products and gift vouchers, as well as `DCGS…` codes whose descriptions are products. Which codes count as products is a cleaning decision recorded under Cleaning Decisions and in the cleaning log.
 
 ---
 
 ## Timestamp Integrity
 
-Summary:
+Summary: every InvoiceDate arrived as an Excel date and parses with the explicit format `%Y-%m-%d %H:%M:%S`; no value is empty or fails (Analysis Rules → Date parsing). The first and last dates are 1 December 2009 and 9 December 2011, matching the documentation. All 31 days of the month appear, with 57.73% of lines on days 13 to 31, so dates were not read with day and month swapped. Of 45,330 all-digit invoice numbers, 6 carry a first date earlier than a lower-numbered invoice. Lines per month run from 27,707 to 84,711 in full months; December 2011 has 25,526 lines over nine days (`outputs/date_checks.csv`, `outputs/raw_lines_by_month.csv`).
 
 ---
 
@@ -273,6 +273,7 @@ Identify risks that may influence interpretation or later modelling.
 
 | Part | What the AI tool did | How it was checked |
 |------|----------------------|--------------------|
+| `notebooks/02_cleaning_eda.ipynb`, part 1 | Wrote the date checks, profiling, prefix and stock-code queries and the personal data review; tested the queries on a small made-up table before the author ran it | The author ran it from a restarted kernel; every stop condition passed; results are quoted from the saved outputs |
 | `notebooks/01_data_loading.ipynb` | Wrote the notebook | The author ran it from a restarted kernel; the row count matches the documented total, the notebook asserts that `raw_lines` holds every row read, and `check_notebooks.py` passes |
 | This document's provenance, profiling and variable summary | Wrote the sections from the notebook's saved outputs | Every count is taken from the notebook output or `outputs/raw_cell_types.csv`; reviewed by the author in `git diff` |
 

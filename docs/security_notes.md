@@ -15,7 +15,7 @@
 - [x] No database credentials committed
 - [x] No access tokens committed
 - [x] No confidential client data committed
-- [ ] Personally identifiable information (PII) reviewed: checked against the file in Phase 1 (columns and free-text descriptions)
+- [x] Personally identifiable information (PII) reviewed: customers appear only as a numeric ID and a country; no description contains an "@", a web address or seven or more digits in a row (`notebooks/02_cleaning_eda.ipynb`, 4 December 2026)
 - [x] Dataset anonymized where required: not required; customers are identified only by a number in the published data
 
 ---
