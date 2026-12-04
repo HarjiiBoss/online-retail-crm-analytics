@@ -90,6 +90,19 @@ Set before any outcome data was examined.
 | Minimum cohort size | 100 customers. Smaller cohorts are shown, flagged, and left out of comparisons between cohorts | At 100 customers the widest 95% interval for a retention rate is about ±9.8 percentage points; smaller cohorts move too much from chance to compare |
 | Inactivity threshold (T) | For each repeat customer, the median of their gaps between consecutive purchases, using only gaps that start before 10 June 2011 (the start of the purchase-model holdout); the next purchase may fall up to the last invoice date. T is the 90th percentile of these customer medians, in whole days. Sensitivity checks: the 75th and 95th percentiles | Each customer counts once, so frequent buyers do not pull T down. Gaps starting before 10 June 2011 have at least 26 weeks to complete; longer gaps can still be cut off, so T is biased short (recorded as a limitation) |
 | Inactive customer | Recency in days greater than T at the reference date. T comes from repeat customers and is applied to every customer, one-time buyers included. Called "inactive", never "churned" | Customers do not cancel, so leaving is never observed; the label states what is measured, a silence longer than 9 in 10 repeat customers' usual gap |
+| Purchase model | MBG/NBD (modified BG/NBD) is the primary model; plain BG/NBD is fitted alongside for comparison. Time unit: days | Plain BG/NBD lets a customer drop out only after a repeat purchase, so every one-time buyer has P(alive) = 1 however long they have been silent, which would understate revenue at risk. MBG/NBD also allows drop-out after the first purchase. Days match the purchase definition (one customer-day) |
+| Calibration and holdout | Calibration period 1 December 2009 to 9 June 2011; holdout 10 June to 9 December 2011 (26 weeks). The holdout check covers customers whose first purchase falls in the calibration period. Final scores come from a refit on the full period, as of the reference date | A model is checked on purchases it has not seen before it is trusted; 26 weeks is long compared with most customers' gaps between purchases and leaves 18 months to fit on |
+| Warm-up customers in the model | The model is fitted on all customers; as a sensitivity check it is refitted without customers whose first purchase falls in December 2009 to February 2010 | Customers who bought before the data starts look younger than they are, which can shift P(alive); the refit shows whether results depend on them |
+| Model pass mark | Both required, judged on the holdout: (i) total predicted holdout purchases within ±10% of actual; (ii) for each group of customers by repeat purchases in the calibration period (0, 1, 2 … 6, 7+) with at least 100 customers, predicted ÷ actual holdout purchases between 0.8 and 1.2, and not every group on the same side of 1. Applies to MBG/NBD | Set before any prediction is seen, so a weak fit cannot be explained away afterwards. Both thresholds are judgements with no business data behind them. Rule (ii) catches a model that is right in total but wrong for light or heavy buyers |
+| Model fallback | If MBG/NBD fails the pass mark: the failure is reported, the inactive customer rule replaces P(alive) as the risk axis, revenue at risk becomes the net customer revenue in the RFM window of inactive customers in the grid population, and customer value is not reported | A failed model must not feed money figures; the fallback is fixed now so a failure changes the method in a declared way |
+| Gamma-Gamma check | Before fitting, Pearson's r between repeat purchases and average repeat order value is computed on the calibration period for customers with at least one repeat purchase; Spearman's r is reported alongside for information. Gamma-Gamma is used only if \|r\| < 0.3 | Gamma-Gamma assumes spend per order is unrelated to how often a customer buys. The 0.3 is a judgement. A few very large customers can drive Pearson's r on skewed spend, which Spearman's r shows |
+| Gamma-Gamma fallback | If the check fails: the failure is reported, and each customer's historical average repeat order value replaces the Gamma-Gamma estimate; one-time buyers get the mean of the customers' average repeat order values | Keeps customer value computable without a model whose main assumption failed |
+| Customer value horizon | 26 weeks (6 months) after the reference date, matching the validated holdout. No discounting | The model is only used as far ahead as it was tested. Over six months discounting changes little, and the data gives no cost of capital to set a rate |
+| One-time buyers' order value | Customers with no repeat purchase get the population mean order value that Gamma-Gamma gives at zero repeat purchases | The model has no spend history of their own to use; the value block states this |
+| Value-risk grid population | Customers with net customer revenue above zero in the RFM window. Lapsed customers stay a separate group; customers with zero or negative net revenue are counted and left out | Revenue at risk is about recent revenue; lapsed customers have none in the window |
+| Value-risk grid axes | Risk = 1 − P(alive) at the reference date, from the final MBG/NBD fit. Value = net customer revenue in the RFM window | Predicted customer value already includes P(alive), so a high-risk customer would have low predicted value by construction and the high-value, high-risk cell would be empty for arithmetic reasons. Recent revenue is measured without the model |
+| Value-risk grid cut-offs | High risk: P(alive) below 0.5. High value: the top 20% of the grid population by net customer revenue; the share of revenue that 20% holds is reported | Below 0.5 a customer is more likely gone than active. The top 20% is a judgement with no business data behind it |
+| Revenue at risk | Sum over the grid population of (1 − P(alive)) × net customer revenue in the RFM window, reported in total, by grid cell and by RFM segment | An upper bound: it assumes all of a customer's recent revenue is lost if they are gone and none would be recovered |
 
 **RFM segment map**
 
@@ -138,14 +151,14 @@ The actions are standard CRM practice, not findings; Phase 2 reports each segmen
 - RFM segmentation in SQL, with an action and owner for each named segment
 - Cohort retention by first-purchase month, in SQL
 - An inactivity (churn) definition for a non-contract business, set by a rule fixed before the data was examined
-- Customer value from BG/NBD and Gamma-Gamma, including the probability each customer is still active (P(alive)), checked on a holdout period
+- Customer value from MBG/NBD (with BG/NBD fitted alongside for comparison) and Gamma-Gamma, including the probability each customer is still active (P(alive)), checked on a 26-week holdout period
 - k-means clustering on customer behaviour, compared with the RFM segments
 - Revenue at risk on a value-risk grid
 
 ## Excluded
 
 - Campaign measurement, uplift modelling and next-best-action: the data has no campaign, contact or response records
-- A churn classification model and survival analysis: BG/NBD supplies the probability that a customer is still active, which revenue at risk uses
+- A churn classification model and survival analysis: MBG/NBD supplies the probability that a customer is still active, which revenue at risk uses
 - Margin-based customer value and retention economics: the data has no cost or margin figures, so value is reported as revenue
 - Product and basket analysis: not part of the CRM question
 
@@ -195,12 +208,60 @@ The actions are standard CRM practice, not findings; Phase 2 reports each segmen
 
 | Metric | Business Meaning | Notes |
 |---------|------------------|-------|
+| Revenue at risk (primary) | How much recent revenue sits with customers who are probably no longer active | (1 − P(alive)) × net customer revenue in the RFM window; an upper bound |
+| P(alive) (secondary) | How likely each customer is to still be buying | MBG/NBD, checked on a 26-week holdout against a pass mark fixed in advance |
+| Customer value, 26 weeks (secondary) | What each customer is expected to spend in the next six months | Expected purchases × expected order value; revenue, not margin; not discounted |
 | Month-N retention (secondary) | Whether customers from each first-purchase month buy again in later months | Monthly cohorts from March 2010; warm-up cohorts reported separately; unreached cells blank |
 | Inactive customer rate (secondary) | How many customers have been silent longer than T, the gap that 9 in 10 repeat customers' usual gaps fall within | Rule-based; T from repeat customers' median gaps, 90th percentile; 75th and 95th as sensitivity checks |
 | Net customer revenue (supporting) | What a customer spent, after cancellations | RFM monetary value, value-risk grid value, base of revenue at risk |
 | Order value (supporting, model input) | The value of one purchase | Gamma-Gamma input only: each customer's mean over repeat purchases |
 
 <!-- For each metric, add a block answering the ten questions of the Business Metric Design Framework (Playbook Principle 6). Phase 2 checks the unit, denominator and time window. -->
+
+## Revenue at risk (primary)
+
+| Question | Answer |
+|----------|--------|
+| What is measured? | The recent revenue that sits with customers who are probably no longer active |
+| Why does it matter? | It puts a money figure on the retention problem and ranks where win-back effort protects the most revenue |
+| How is it calculated? | Sum over the grid population of (1 − P(alive)) × net customer revenue in the RFM window (Analysis Rules → Revenue at risk). If the purchase model fails its pass mark, the net customer revenue of inactive customers instead (Analysis Rules → Model fallback) |
+| What is one unit? | One customer; summed to the total, grid cells and RFM segments |
+| What is the denominator? | None; it is a total. Shares divide by the grid population's total net customer revenue in the RFM window |
+| Over what time window? | Revenue over the 365-day RFM window; P(alive) at the reference date |
+| In what units or currency? | Pounds sterling (GBP) |
+| What assumptions exist? | P(alive) from the purchase model is close to the true chance a customer is active (checked on the holdout). All recent revenue of a customer who is gone is lost (A-009) |
+| What are the limitations? | An upper bound: no revenue is assumed to come back, and no contact is assumed to work. Revenue, not margin. Customers with zero or negative net revenue in the window and lapsed customers are not included |
+| How will decisions change? | The grid cells and segments with the most revenue at risk are the ones the CRM manager and commercial lead act on first |
+
+## P(alive) (secondary)
+
+| Question | Answer |
+|----------|--------|
+| What is measured? | The model's probability that a customer is still buying at the reference date |
+| Why does it matter? | It is the risk axis of the value-risk grid and the probability in revenue at risk |
+| How is it calculated? | From MBG/NBD fitted on each customer's repeat purchases, time from first to last purchase, and time since first purchase, in days (Analysis Rules → Purchase model, Calibration and holdout). Plain BG/NBD is reported alongside for comparison |
+| What is one unit? | One customer |
+| What is the denominator? | None; a probability per customer |
+| Over what time window? | Checked on the 26-week holdout; final values from the full-period fit at the reference date |
+| In what units or currency? | Probability from 0 to 1 |
+| What assumptions exist? | Each customer buys at a steady rate while active and can drop out after any purchase, including the first (A-007). Customer age starts at the first purchase in the data (A-005) |
+| What are the limitations? | A model estimate, not an observed outcome. Customers who bought before the data starts look younger than they are. A seasonal buying pattern breaks the steady-rate assumption |
+| How will decisions change? | Customers below 0.5 count as high risk on the grid |
+
+## Customer value, 26 weeks (secondary)
+
+| Question | Answer |
+|----------|--------|
+| What is measured? | The revenue a customer is expected to bring in over the 26 weeks after the reference date |
+| Why does it matter? | It ranks active customers by what they are likely to be worth next, beside the backward-looking net customer revenue |
+| How is it calculated? | Expected purchases in the next 26 weeks (MBG/NBD) × expected order value (Gamma-Gamma, or the fallback in Analysis Rules → Gamma-Gamma fallback). Not discounted |
+| What is one unit? | One customer |
+| What is the denominator? | None; a value per customer, summed for segments |
+| Over what time window? | The 26 weeks after the reference date |
+| In what units or currency? | Pounds sterling (GBP), revenue not margin |
+| What assumptions exist? | The purchase model passed its pass mark. Order value is unrelated to purchase frequency (A-008). One-time buyers get the population mean order value |
+| What are the limitations? | Revenue, not margin: the data has no costs. One-time buyers' values rest on the population, not their own spend. Not reported if the purchase model fails its pass mark |
+| How will decisions change? | Active customers with high expected value are the ones to protect; it is not used on the value-risk grid |
 
 ## Month-N retention (secondary)
 
@@ -222,7 +283,7 @@ The actions are standard CRM practice, not findings; Phase 2 reports each segmen
 | Question | Answer |
 |----------|--------|
 | What is measured? | The share of customers whose silence is longer than T, the gap that 9 in 10 repeat customers' usual gaps fall within |
-| Why does it matter? | It is the descriptive measure of churn for a business without contracts, and the rule-based check on BG/NBD's P(alive) |
+| Why does it matter? | It is the descriptive measure of churn for a business without contracts, and the rule-based check on the purchase model's P(alive) |
 | How is it calculated? | Customers with recency above T at the reference date ÷ customers (Analysis Rules → Inactivity threshold, Inactive customer) |
 | What is one unit? | One customer |
 | What is the denominator? | All customers with at least one purchase in the data; also reported within RFM segments and cohorts |
@@ -290,6 +351,9 @@ The actions are standard CRM practice, not findings; Phase 2 reports each segmen
 | A-004: A customer-day is one buying occasion | Purchase definition | Phase 4: invoice-based sensitivity check |
 | A-005: A customer's first purchase in the data is their first purchase with the business | Cohorts and customer age start there | Three-month warm-up; remainder not measurable |
 | A-006: A customer silent for longer than T has probably stopped buying | Inactivity is inferred from silence | Phase 4: compared with P(alive) and holdout purchases |
+| A-007: Each customer buys at a steady rate while active | The purchase model assumes it | Phase 2 monthly trend; Phase 4 holdout pass mark |
+| A-008: Order value is unrelated to purchase frequency | Gamma-Gamma assumes it | Phase 4: correlation check on the calibration period |
+| A-009: All recent revenue of a customer who is gone is lost | Revenue at risk is defined as an upper bound | Not testable; stated with every revenue at risk figure |
 
 This table is the Phase 0 snapshot. Validation results are tracked in [docs/assumption_register.md](docs/assumption_register.md).
 
