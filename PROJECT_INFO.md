@@ -119,7 +119,7 @@ Set before any outcome data was examined.
 
 The actions are standard CRM practice, not findings; Phase 2 reports each segment's size and revenue share.
 
-**Blinding:** Partly exposed. When these rules were set ([date]), the author had not read or watched any published analysis of this dataset's results and had not opened the data file for this project; its structure was taken from the UCI documentation only. The author's earlier project, excel-customer-retention-revenue-analysis (withdrawn October 2026 after a date import error), used a Kaggle copy whose row count and column names match UCI's Online Retail dataset (1 Dec 2010 to 9 Dec 2011), a period this dataset includes. The author had therefore seen descriptive figures for those transactions (monthly revenue, revenue by country, customer counts and a retention rate), most of them distorted by the import error; none was used to set a rule here. The rules were drafted with an AI assistant, which did not look up or use published results for this dataset; its training data may include such material. Published analyses of this dataset will not be read until the Phase 4 results are written.
+**Blinding:** Partly exposed. When these rules were set (4 December 2026), the author had not read or watched any published analysis of this dataset's results and had not opened the data file for this project; its structure was taken from the UCI documentation only. The author's earlier project, excel-customer-retention-revenue-analysis (withdrawn October 2026 after a date import error), used a Kaggle copy whose row count and column names match UCI's Online Retail dataset (1 Dec 2010 to 9 Dec 2011), a period this dataset includes. The author had therefore seen descriptive figures for those transactions (monthly revenue, revenue by country, customer counts and a retention rate), most of them distorted by the import error; none was used to set a rule here. The rules were drafted with an AI assistant, which did not look up or use published results for this dataset; its training data may include such material. Published analyses of this dataset will not be read until the Phase 4 results are written.
 
 ---
 
@@ -376,7 +376,7 @@ This table is the Phase 0 snapshot. Validation results are tracked in [docs/assu
 
 - [x] Dataset in the Dataset Library with `SOURCE.txt` and `SHA256SUMS.txt`; checksum passed when the project was created (4 December 2026)
 - [x] Python environment with DuckDB and PyMC-Marketing; test install passed on the libraries' own example data (4 December 2026)
-- [ ] Blinding statement dated and committed before the data file is opened
+- [x] Blinding statement dated and committed before the data file is opened
 
 ---
 
