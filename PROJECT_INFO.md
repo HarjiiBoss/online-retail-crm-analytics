@@ -22,7 +22,9 @@
 
 # Business Context
 
-<!-- The business environment: the organisation or product, the current situation and why this analysis is needed. State where any description comes from if it cannot be verified. -->
+UCI Online Retail II holds two years of invoice lines from a UK-based, non-store online retailer. According to the dataset's documentation, the company mainly sells all-occasion giftware, many of its customers are wholesalers, prices are in pounds sterling, invoice numbers starting with "C" are cancellations, and the data covers 1 December 2009 to 9 December 2011. These points come from the documentation and are checked against the data in Phase 1.
+
+This is a portfolio project. The stakeholders are the roles that would normally use this analysis in a retail CRM team; no real stakeholder commissioned it. It rebuilds [excel-customer-retention-revenue-analysis](https://github.com/HarjiiBoss/excel-customer-retention-revenue-analysis), withdrawn in October 2026 after a date import error.
 
 ---
 
@@ -132,13 +134,23 @@ The actions are standard CRM practice, not findings; Phase 2 reports each segmen
 
 # Business Objectives
 
--
+- Segment active customers with RFM and give each segment an action and an owner.
+- Describe repeat buying by first-purchase cohort.
+- Define inactivity for a business without contracts and size the inactive customer base.
+- Estimate each customer's P(alive) and 26-week value with MBG/NBD and Gamma-Gamma, checked on a holdout period.
+- Establish whether behaviour-based clusters find groups that the RFM segments miss.
+- Size revenue at risk on a value-risk grid and rank where retention and win-back effort goes first.
 
 ---
 
 # Success Criteria
 
--
+- Every rate is published with its numerator, denominator, unit and time window, and a 95% Wilson interval.
+- Every analysis follows the Analysis Rules as committed before the data file was opened; any later change is recorded in Revision History and reported with the findings.
+- Dates parse with no failures and match the documented range, and the raw and clean layers reconcile (rows, invoices, customers, revenue and date range) before Phase 2 starts.
+- The purchase model is reported against its pass mark, whether it passes or fails, and a fallback is applied as written.
+- Every notebook runs from a fresh kernel, and every figure in the write-up is found in the outputs.
+- P(alive), customer value and revenue at risk are stated as model estimates, and no finding uses causal language.
 
 ---
 
@@ -164,11 +176,8 @@ The actions are standard CRM practice, not findings; Phase 2 reports each segmen
 
 # Expected Deliverables
 
-<!-- Keep the items that apply. -->
-
 - [ ] README
 - [ ] Executive Summary
-- [ ] Technical Report
 - [ ] SQL Scripts
 - [ ] Python Notebooks
 - [ ] Dashboard
@@ -182,23 +191,19 @@ The actions are standard CRM practice, not findings; Phase 2 reports each segmen
 
 # Available Data
 
-<!-- Copy source, licence, access date and integrity check from data/raw/SOURCE.txt and data/raw/SHA256SUMS.txt (Playbook Phase 1 → Dataset Library). -->
-
 | Dataset | Source | Publisher/uploader | Refresh Frequency | Status |
 |----------|--------|--------------------|-------------------|--------|
-| | | | | |
+| UCI Online Retail II: one Excel file, `online_retail_II.xlsx`, with two sheets (Year 2009-2010, Year 2010-2011) | [UCI Machine Learning Repository, dataset 502](https://archive.ics.uci.edu/dataset/502/online+retail+ii) | UCI Machine Learning Repository; cite Chen, D. (2012), Online Retail II [Dataset], https://doi.org/10.24432/C5CG6D | Historical; 1 December 2009 to 9 December 2011 according to the documentation | Downloaded 29 October 2026. Licence CC BY 4.0 (sharing and adaptation allowed with credit). SHA-256 checked by `new_project.py` on 4 December 2026 against `data/raw/SHA256SUMS.txt`; the file is linked into `data/raw/` and not committed |
 
 ---
 
 # Planned Analytical Approach
 
-<!-- One bullet per phase: what will be done and why. -->
-
-- **Phase 1:**
-- **Phase 2:**
-- **Phase 3:**
-- **Phase 4:**
-- **Phase 5:**
+- **Phase 1:** Check the checksum, read both sheets once into a raw layer with every column as text, parse dates with an explicit format and check the range, profile the data, run the quality checks (cancellations, non-product codes, duplicate lines, overlap between the sheets, customers in more than one country, extreme values), build the clean layer with flag columns, reconcile raw and clean, and build the customer table with the largest-customer flag.
+- **Phase 2:** Build the KPI baseline and revenue concentration, RFM scores and segments in SQL, cohort retention in SQL, and the inactivity threshold with the inactive customer rate.
+- **Phase 3:** Confirm each Phase 4 method against a simpler alternative, write the validation plan, and choose between a MAP fit and full sampling for the purchase model.
+- **Phase 4:** Fit MBG/NBD and BG/NBD on the calibration period, check them on the holdout, refit on the full period, then Gamma-Gamma and customer value, k-means against RFM, the value-risk grid and revenue at risk, and the sensitivity checks (invoice-based purchases, T at the 75th and 95th percentiles, without warm-up customers, without the largest customers).
+- **Phase 5:** Write the executive summary first, then the README, Tableau dashboard, project page and presentation notes, and run the publication checks before the repository goes public.
 
 ---
 
@@ -327,15 +332,25 @@ The actions are standard CRM practice, not findings; Phase 2 reports each segmen
 
 | Risk | Potential Impact | Mitigation |
 |------|------------------|------------|
-| | | |
+| Dates read with day and month swapped | Most dates are lost or wrong, as in the withdrawn project | Analysis Rules → Date parsing: explicit format, no failures, range checked before anything else |
+| Rows without a Customer ID hold a large share of revenue | The customer analysis covers less of the business than the totals suggest | Their share of rows and revenue is reported (Analysis Rules → Customer population) |
+| Cancellations of orders placed before the data starts | Net customer revenue is understated for some customers | Phase 1 checks how many cancellations match an earlier purchase; zero or negative customers are flagged |
+| Customers who bought before December 2009 appear new | Early cohorts and customer age are distorted | Three-month warm-up; model refit without warm-up customers (A-005) |
+| The purchase model fits poorly, for example through seasonal or wholesale buying | P(alive), customer value and revenue at risk are wrong | Pass mark and fallback fixed before any prediction is seen (A-007) |
+| A few very large customers dominate the results | Segment shares, clusters, customer value and revenue at risk depend on a handful of accounts | Top 1% flagged and four results rerun without them |
+| Censoring shortens T | The inactive rate is overstated | Gaps measured only from purchases before the holdout; 75th and 95th percentiles as sensitivity checks |
+| Prior knowledge of this dataset's results | Rules shaped by known results make the findings look stronger | Blinding statement; no published analyses read until the Phase 4 results are written (A-001) |
+| Memory on an 8 GB laptop when reading the Excel file | Loads are slow or fail | The file is read once into the raw layer; later steps read the processed files |
 
 ---
 
 # Constraints
 
-<!-- Data, time, tool and resource limits, for example platform quotas or missing variables. -->
-
--
+- Data: transactions only. There are no costs or margins, no campaign or contact records, and no customer attributes beyond country, so value is revenue and campaigns cannot be measured.
+- Identity: Customer ID is the only customer key; rows without one cannot be linked to a customer.
+- Time: about two years of data, with a partial final month; the 26-week holdout limits how far ahead the purchase model is used.
+- Tools: an 8 GB laptop; DuckDB runs in the Python process, and the purchase models use PyMC-Marketing.
+- Licence: CC BY 4.0, so the dataset is credited wherever data or results are shared.
 
 ---
 
@@ -359,9 +374,9 @@ This table is the Phase 0 snapshot. Validation results are tracked in [docs/assu
 
 # Dependencies
 
-<!-- Anything required before analysis can begin: access, accounts, credentials, data. Tick each when it is in place. -->
-
-- [ ]
+- [x] Dataset in the Dataset Library with `SOURCE.txt` and `SHA256SUMS.txt`; checksum passed when the project was created (4 December 2026)
+- [x] Python environment with DuckDB and PyMC-Marketing; test install passed on the libraries' own example data (4 December 2026)
+- [ ] Blinding statement dated and committed before the data file is opened
 
 ---
 
@@ -378,7 +393,7 @@ This table is the Phase 0 snapshot. Validation results are tracked in [docs/assu
 
 # Project Notes
 
-<!-- Facts confirmed during the project, with where they were confirmed, kept separate from points that can only be taken from documentation. -->
+Nothing has been confirmed from the data yet. Facts confirmed in Phase 1 are added here, with where they were confirmed.
 
 ---
 
@@ -387,3 +402,4 @@ This table is the Phase 0 snapshot. Validation results are tracked in [docs/assu
 | Date | Version | Summary |
 |------|---------|---------|
 | 2026-12-04 | 1.0 | Initial project charter created. |
+| 2026-12-04 | 1.1 | Phase 0 scoping: business question, scope, metric definitions and Analysis Rules (committed in four groups before the data file was opened), assumptions A-001 to A-009. |
