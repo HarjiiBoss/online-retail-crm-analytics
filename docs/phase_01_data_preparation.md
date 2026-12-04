@@ -164,10 +164,10 @@ Source: `outputs/reconciliation.csv`. Each line has one role, in this order (`ou
 |-----------|-----------------------:|--------------:|-------------------------:|----------------:|
 | Overlap copy | 14,803 | 7,720 | £304,623.35 | £72,865.10 |
 | Duplicate copy | 11,676 | 136 | £53,677.75 | £550.67 |
-| Reversed pair (both lines) | 12,456 | 0 | £55,582.66 | £0.00 |
+| Reversed pair (both lines) | 12,046 | 0 | £0.00 | £0.00 |
 | Not a product | 3,641 | 2,160 | −£68,601.42 | −£3,263.95 |
-| Valid product line | 770,368 | 226,761 | £16,460,264.94 | £2,575,278.90 |
-| Counted cancellation | 11,359 | 328 | −£157,254.89 | −£6,472.54 |
+| Valid product line | 770,573 | 226,761 | £16,521,778.96 | £2,575,278.90 |
+| Counted cancellation | 11,564 | 328 | −£163,186.25 | −£6,472.54 |
 | Other (zero price) | 61 | 5,902 | £0.00 | £0.00 |
 
 Date format or locale set at import: every InvoiceDate arrived as an Excel date value; the loading notebook stored it as ISO text and the clean layer parses it with the explicit format `%Y-%m-%d %H:%M:%S`.
@@ -196,7 +196,7 @@ Charts are in `notebooks/02_cleaning_eda.ipynb` only; none is kept. Nothing in P
 - The customer table holds 5,839 customers with at least one valid purchase; 103 further Customer IDs have none (only cancellations, non-product or zero-price lines).
 - Purchases (customer-days) per customer are right-skewed: 1,667 customers made one purchase over the full period, and a small number made more than 50.
 - Net revenue per customer, on a log scale, forms a single hump centred near £1,000; 7 customers have zero or negative net revenue.
-- The largest 1% of customers (59, each with net revenue of £26,358.18 or more) hold 31.14% of customers' net revenue (`outputs/customer_table_summary.csv`).
+- The largest 1% of customers (59, each with net revenue of £26,626.80 or more) hold 31.22% of customers' net revenue (`outputs/customer_table_summary.csv`).
 - 1,691 customers made their first purchase in the warm-up months, December 2009 to February 2010.
 
 ---
@@ -217,7 +217,7 @@ Not done in Phase 1. Behaviour features are combined in the k-means clustering i
 
 - The two sheets hold identical lines for 1 to 9 December 2010; 22,523 lines are flagged as overlap copies.
 - 11,812 lines are exact repeats within a sheet and are flagged as duplicate copies.
-- 6,228 purchase lines are reversed by a cancellation of the same product and quantity from the same customer. The pairs net to £55,582.66: 6,010 have the same price on both lines, 169 have a cancellation priced lower (net £56,997.14) and 49 a cancellation priced higher (net −£1,414.48) (`outputs/reversed_pair_prices.csv`).
+- 6,023 purchase lines are reversed by a cancellation of the same product, quantity and price from the same customer; the pairs net to £0.00. Before the same-price condition (revision 1.3), 6,228 pairs were formed, 218 of them with different prices (169 with the cancellation priced lower, net £56,997.14; 49 higher, net −£1,414.48) (`outputs/reversed_pair_prices.csv`).
 - Customer IDs are missing on 22.77% of lines; their share of revenue is reported in Phase 2 (Analysis Rules → Customer population).
 
 ---
@@ -226,7 +226,7 @@ Not done in Phase 1. Behaviour features are combined in the k-means clustering i
 
 - Buying follows a yearly pattern, rising each autumn. If so, the purchase model's steady-rate assumption (A-007) is strained, and the 26-week holdout (June to December 2011) contains an autumn peak while the calibration period contains one autumn. To be checked against the Phase 2 monthly trend and the Phase 4 pass mark.
 - With 1,667 one-purchase customers, P(alive) for a large group rests on MBG/NBD's drop-out after the first purchase.
-- With 31.14% of net revenue in 59 customers, the largest customers may drive Gamma-Gamma and revenue at risk; the four reruns without them (Analysis Rules → Largest customers) test this.
+- With 31.22% of net revenue in 59 customers, the largest customers may drive Gamma-Gamma and revenue at risk; the four reruns without them (Analysis Rules → Largest customers) test this.
 
 ---
 
@@ -234,7 +234,7 @@ Not done in Phase 1. Behaviour features are combined in the k-means clustering i
 
 - Seasonality against a steady-rate purchase model (A-007).
 - About one line in five has no Customer ID, so customer analyses cover part of the business only (share of revenue reported in Phase 2).
-- Reversed pairs whose prices differ (A-010): removing both lines removes £55,582.66 more than the cancellations alone would.
+- Pairing cannot confirm which order a cancellation reverses (A-010); requiring the same quantity and price keeps only the closest matches.
 - Customers active before December 2009 look newer than they are (A-005); 1,691 customers are in the warm-up group.
 
 ---
@@ -261,9 +261,9 @@ Not done in Phase 1. Behaviour features are combined in the k-means clustering i
 
 ### Reversed purchase pairing
 
-- **Decision:** within each customer, stock code and quantity, lines are read in time order; each cancellation reverses the most recent unpaired purchase no later than it (a stack). Only lines with a Customer ID and a product code that are not copies take part. Both lines are flagged `reversed` (Analysis Rules → Reversed purchases).
+- **Decision:** within each customer, stock code, quantity and price (to a tenth of a penny), lines are read in time order; each cancellation reverses the most recent unpaired purchase no later than it (a stack). Only lines with a Customer ID and a product code that are not copies take part. Both lines are flagged `reversed` (Analysis Rules → Reversed purchases).
 - **Alternatives considered:** pairing with the earliest purchase instead would reverse an older order than the one most likely cancelled; netting the cancellation only (the Phase 0 rule) left fully cancelled orders counting as purchases with large order values.
-- **How to read the result:** 6,228 pairs. Partial cancellations are not paired and reduce net customer revenue only. The pairs do not net to zero, so some cancellations carry a different price (A-010).
+- **How to read the result:** 6,023 pairs, netting to £0.00. Partial cancellations and cancellations priced differently from every matching purchase are not paired and reduce net customer revenue only. Without the price condition, 218 pairs had different prices on their two lines (revision 1.3).
 
 ### Clean layer as flags and the customer table
 

@@ -16,7 +16,7 @@ Terms used in this project's documentation, code and findings. Definitions are w
 | Duplicate copy | Dataset | An extra copy of a line repeated exactly within one sheet | Left out of every count and total |
 | Non-product code | Dataset | A stock code that is not goods: postage, adjustments, fees, samples, test products, gift vouchers | Listed in the cleaning log |
 | Overlap copy | Dataset | A 2009-2010 sheet line dated 1 to 9 December 2010, also held in the 2010-2011 sheet | Left out of every count and total |
-| Reversed pair | Dataset | A purchase line and the cancellation of the same customer, product and quantity that reverses it | Both lines left out |
+| Reversed pair | Dataset | A purchase line and the cancellation of the same customer, product, quantity and price that reverses it | Both lines left out |
 | Valid product line | Dataset | A sale of a product with quantity and price above 0, not a copy and not reversed | — |
 | Warm-up customers | Dataset | Customers whose first purchase falls in December 2009 to February 2010 | May have bought before the data starts |
 | Clean layer | Technical | `clean_lines`: every raw line, typed and flagged | Built by `sql/01_data_preparation.sql` |

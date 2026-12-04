@@ -57,7 +57,7 @@ A supporting table, `reversed_pair_lines`, lists the two lines of each reversed 
 | `non_product` | BOOLEAN | Mark codes that are not goods | Code on the cleaning-log list, or a `gift_0001_` code | — | — | — |
 | `overlap_copy` | BOOLEAN | Mark the second copy of 1 to 9 December 2010 | 2009-2010 sheet and `invoice_date` from 2010-12-01 to 2010-12-09 | — | The two copies are identical (checked) | — |
 | `duplicate_copy` | BOOLEAN | Mark exact repeats within a sheet | Row number above 1 within a group of identical lines, by sheet | — | Repeats are export repeats (a judgement) | — |
-| `reversed` | BOOLEAN | Mark purchases cancelled in full and their cancellations | Stack pairing per customer, code and quantity | — | A-010 | Partial cancellations are not paired |
+| `reversed` | BOOLEAN | Mark purchases cancelled in full and their cancellations | Stack pairing per customer, code, quantity and price (to a tenth of a penny) | — | A-010 | Partial cancellations and cancellations at a different price are not paired |
 | `valid_product_line` | BOOLEAN | A line that counts as goods bought | Sale, product, quantity > 0, price > 0, not a copy, not reversed | Purchases, order values and revenue use these lines | — | — |
 | `counted_cancellation` | BOOLEAN | A cancellation subtracted in net customer revenue | Cancellation, product, not a copy, not reversed | — | — | — |
 | `customers.first_purchase`, `last_purchase` | DATE | Customer's first and last purchase | Min and max `invoice_date` of valid product lines | — | A-005 | Before December 2009 unknown |
@@ -110,7 +110,7 @@ The two sheets overlap on 1 to 9 December 2010, exact repeats occur within each 
 # Variable Relationships
 
 - `line_revenue` is negative on cancellations; net customer revenue subtracts only counted cancellations.
-- A reversed purchase and its cancellation may carry different prices (A-010).
+- A reversed purchase and its cancellation always carry the same price; a cancellation priced differently from every matching purchase is not paired and reduces net customer revenue at its own value (A-010).
 
 ---
 
