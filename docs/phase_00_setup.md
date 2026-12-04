@@ -8,9 +8,9 @@ This document records what was done and decided during Phase 0. The scoping deci
 
 | Field | Value |
 |--------|-------|
-| Status | In Progress |
+| Status | Complete |
 | Started | 2026-12-01 (scope written); repository created 2026-12-04 |
-| Completed | |
+| Completed | 2026-12-04 |
 | Owner | Taofeek Salami |
 | Branch | `phase-0-scoping` |
 
@@ -165,7 +165,7 @@ The Analysis Rules were agreed in four groups and committed in three commits on 
 
 - [x] Business problem clearly defined
 - [x] Business question documented
-- [ ] Success criteria agreed
+- [x] Success criteria agreed
 - [x] Stakeholders identified
 - [x] Project scope established
 - [x] Decision rules set before data access (experiments): not applicable, this is an observational project
@@ -186,17 +186,17 @@ The Analysis Rules were agreed in four groups and committed in three commits on 
 
 ## Documentation
 
-- [ ] PROJECT_INFO.md completed
-- [ ] README initialised: Progress, Reproducibility steps and Documentation table
-- [ ] Phase documentation updated
+- [x] PROJECT_INFO.md completed
+- [x] README initialised: Progress, Reproducibility steps and Documentation table
+- [x] Phase documentation updated
 - [x] Assumption register started
-- [ ] Security notes started
-- [ ] Methods Explained filled in for every method, rule or definition used in this phase
-- [ ] AI Assistance filled in: what each AI tool did and how it was checked (Principle 9)
-- [ ] `python3 tools/check_phase.py 0` passes
+- [x] Security notes started
+- [x] Methods Explained filled in for every method, rule or definition used in this phase
+- [x] AI Assistance filled in: what each AI tool did and how it was checked (Principle 9)
+- [x] `python3 tools/check_phase.py 0` passes
 
 ---
 
 # Phase Outcome
 
-<!-- Two to four sentences: what Phase 0 settled and whether the project is ready for Phase 1. Note any checklist item moved to a later phase and why. -->
+Phase 0 fixed the business question, scope, metric definitions and Analysis Rules, including the blinding statement, and committed them on 4 December 2026 before the data file was opened; the only contact with the file was the checksum check when the project was created. DuckDB and PyMC-Marketing were installed and tested on the library's own example data. Two items carry into Phase 1: the `sql/` stubs still show MySQL's `USE` line and are rewritten when the first SQL is written, and the PII review is done against the file's columns. The project is ready for Phase 1.

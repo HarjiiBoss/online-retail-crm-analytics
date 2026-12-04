@@ -4,7 +4,7 @@ CRM analysis of two years of UK online retail transactions: which customers to p
 
 Built with the Data Analysis Playbook v3.10.1.
 
-> **Status:** Phase 0 in progress. Findings will be added when the project is complete.
+> **Status:** Phase 0 complete. Findings will be added when the project is complete.
 
 <!-- Add an Executive Summary section (key findings, business impact, recommendations) in Phase 5, once the analysis is finished. Until then the status line above is enough. -->
 
@@ -46,7 +46,7 @@ The data file is not stored in this repository; Reproducibility explains how to 
 
 # Progress
 
-- [ ] Phase 0 — Scoping & Project Setup
+- [x] Phase 0 — Scoping & Project Setup
 - [ ] Phase 1 — Data Loading, Cleaning & Exploration
 - [ ] Phase 2 — Business Analysis
 - [ ] Phase 3 — Analytical Method Selection
