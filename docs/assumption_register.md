@@ -6,7 +6,12 @@ This register tracks every significant assumption in the project, from when it i
 
 | ID | Assumption | Category | Reason | Phase | Potential Impact | Validation Status | Owner |
 |----|------------|----------|--------|-------|------------------|-------------------|-------|
-| A-001 | | | | | | Untested | Taofeek Salami |
+| A-001 | Rules fixed in Phase 0 were not shaped by prior knowledge of this dataset's results | Analytical | The author analysed a copy of the 2010–2011 transactions in a withdrawn project, Online Retail II is widely used in published RFM and CLV analyses, and the AI assistant's training data may include them | 0 | Rules shaped by known results make the findings look stronger than they are | Not testable: a pre-specified decision; the exposure is disclosed in the blinding statement | Taofeek Salami |
+| A-002 | Prices and revenue are in pounds sterling | Data | Stated in the UCI documentation; the file has no currency column | 0 | Currency labels on every revenue figure would be wrong | Not testable: documentation-based, the data cannot confirm the currency | Taofeek Salami |
+| A-003 | One Customer ID identifies one buying account across the whole period | Data | Every customer-level analysis links purchases by Customer ID | 0 | Merged or reused IDs would distort frequency, recency and value | Untested: Phase 1 checks customers recorded in more than one country and unusual purchase patterns; reuse of an ID cannot be confirmed | Taofeek Salami |
+| A-004 | A customer-day is one buying occasion | Analytical | Purchases are defined as customer-days (Analysis Rules → Purchase) | 0 | Separate orders on one day would be merged, lowering frequency | Untested: the invoice-based sensitivity check in Phase 4 shows whether results depend on it | Taofeek Salami |
+| A-005 | A customer's first purchase in the data is their first purchase with the business | Data | Cohorts and BG/NBD's customer age start from the first purchase in the data | 0 | Customers who bought before December 2009 look newer than they are, which affects early cohorts and lowers their customer age | Not testable: the data starts in December 2009, so earlier purchases cannot be seen; the three-month warm-up reduces the effect and the remainder is recorded as a limitation | Taofeek Salami |
+| A-006 | A customer silent for longer than T has probably stopped buying | Analytical | Customers do not cancel, so inactivity is inferred from silence | 0 | The inactive rate would overstate or understate customers who have left | Untested: compared with P(alive) and with holdout purchases in Phase 4 | Taofeek Salami |
 
 <!-- Category: Business, Data, Analytical or Technical. -->
 
