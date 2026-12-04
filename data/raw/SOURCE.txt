@@ -1,0 +1,6 @@
+Source: UCI Machine Learning Repository, Online Retail II (dataset 502), https://archive.ics.uci.edu/dataset/502/online+retail+ii
+Downloaded: 29 Oct 2026
+Licence: CC BY 4.0 (sharing and adaptation allowed with credit)
+Cite: Chen, D. (2012). Online Retail II [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5CG6D
+Contents: one Excel file, two sheets (Year 2009-2010, Year 2010-2011), 1,067,371 rows, 1 Dec 2009 to 9 Dec 2011
+SHA-256: see SHA256SUMS.txt
