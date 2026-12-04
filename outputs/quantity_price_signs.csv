@@ -1,0 +1,12 @@
+invoice_type,code_type,quantity_sign,price_sign,lines
+A invoice,non-product,positive,negative,5
+A invoice,non-product,positive,positive,1
+cancellation,non-product,negative,positive,1207
+cancellation,non-product,positive,positive,1
+cancellation,product,negative,positive,18286
+other invoice,non-product,negative,zero,2
+other invoice,non-product,positive,positive,4648
+other invoice,non-product,positive,zero,49
+other invoice,product,negative,zero,3455
+other invoice,product,positive,positive,1037021
+other invoice,product,positive,zero,2696
