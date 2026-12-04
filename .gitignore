@@ -59,6 +59,9 @@ Thumbs.db
 # --------------------------------------------------
 *.sqlite
 *.db
+# DuckDB database and write-ahead log: hold every row of the data (D16)
+*.duckdb
+*.duckdb.wal
 
 # --------------------------------------------------
 # Data
