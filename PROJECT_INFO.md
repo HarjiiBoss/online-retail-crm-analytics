@@ -13,7 +13,7 @@
 | Industry | E-commerce |
 | Analytics Domain | CRM Analytics |
 | Project Type | Portfolio Project |
-| Status | Phase 0 complete |
+| Status | Phase 1 complete |
 | Author | Taofeek Salami |
 | Date Created | 2026-12-04 |
 | Last Updated | 2026-12-04 |
@@ -385,7 +385,7 @@ This table is the Phase 0 snapshot. Validation results are tracked in [docs/assu
 # Planned Workflow
 
 - [x] Phase 0 — Scoping & Project Setup
-- [ ] Phase 1 — Data Loading, Cleaning & Exploration
+- [x] Phase 1 — Data Loading, Cleaning & Exploration
 - [ ] Phase 2 — Business Analysis
 - [ ] Phase 3 — Analytical Method Selection
 - [ ] Phase 4 — Advanced Analytics & Modelling
@@ -401,6 +401,13 @@ Confirmed in `notebooks/01_data_loading.ipynb` (4 December 2026):
 - Both sheets have the same eight headers. Three differ from the names on the UCI page: `Invoice` (InvoiceNo), `Price` (UnitPrice) and `Customer ID` (CustomerID).
 - Every InvoiceDate value arrived as an Excel date; none arrived as text.
 - Customer ID is empty on 243,007 lines; every other value arrived as a whole number.
+
+Confirmed in `notebooks/02_cleaning_eda.ipynb` (4 December 2026):
+
+- Every InvoiceDate parses with the explicit format; the range is 1 December 2009 to 9 December 2011, as documented, and all 31 days of the month appear.
+- The two sheets hold identical lines for 1 to 9 December 2010 (22,523 lines each).
+- Invoice prefixes are "C" (cancellations) and "A" (six bad-debt adjustments, not mentioned in the documentation).
+- 5,839 customers have at least one valid purchase; the clean layer reconciles with the raw layer on lines, invoices, customers, countries, revenue and dates.
 
 ---
 

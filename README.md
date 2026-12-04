@@ -4,7 +4,7 @@ CRM analysis of two years of UK online retail transactions: which customers to p
 
 Built with the Data Analysis Playbook v3.10.1.
 
-> **Status:** Phase 0 complete. Findings will be added when the project is complete.
+> **Status:** Phase 1 complete. Findings will be added when the project is complete.
 
 <!-- Add an Executive Summary section (key findings, business impact, recommendations) in Phase 5, once the analysis is finished. Until then the status line above is enough. -->
 
@@ -47,7 +47,7 @@ The data file is not stored in this repository; Reproducibility explains how to 
 # Progress
 
 - [x] Phase 0 — Scoping & Project Setup
-- [ ] Phase 1 — Data Loading, Cleaning & Exploration
+- [x] Phase 1 — Data Loading, Cleaning & Exploration
 - [ ] Phase 2 — Business Analysis
 - [ ] Phase 3 — Analytical Method Selection
 - [ ] Phase 4 — Advanced Analytics & Modelling
@@ -72,6 +72,7 @@ The data file is not stored in this repository; Reproducibility explains how to 
    ```
 
 4. Run `notebooks/01_data_loading.ipynb` from a restarted kernel. It checks the checksum and builds the raw layer, the table `raw_lines` in `data/processed/online_retail.duckdb` (a few minutes).
+5. Run `notebooks/02_cleaning_eda.ipynb` from a restarted kernel. It checks the dates and data quality, then runs `sql/01_data_preparation.sql` to build the clean layer (`clean_lines`) and the customer table (`customers`), and reconciles them with the raw layer. `sql/00_setup.sql` lists the tables and their row counts.
 
 Later steps are added as each phase is completed.
 
