@@ -38,7 +38,7 @@ Full scoping (hypotheses, metric definitions, scope, risks and assumptions): [PR
 | Source | [UCI Machine Learning Repository: Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii). Chen, D. (2012). Online Retail II [Dataset]. [doi](https://doi.org/10.24432/C5CG6D) |
 | Contents | Invoice lines (invoice, stock code, description, quantity, date, price, customer ID, country) from a UK-based online retailer, December 2009 to December 2011, according to the documentation |
 | Licence | Creative Commons Attribution (CC BY) |
-| Size | One Excel file with two sheets |
+| Size | One Excel file with two sheets, 1,067,371 invoice lines |
 
 The data file is not stored in this repository; Reproducibility explains how to download and check it.
 
@@ -70,6 +70,8 @@ The data file is not stored in this repository; Reproducibility explains how to 
    ```bash
    cd data/raw && shasum -a 256 -c SHA256SUMS.txt && cd ../..
    ```
+
+4. Run `notebooks/01_data_loading.ipynb` from a restarted kernel. It checks the checksum and builds the raw layer, the table `raw_lines` in `data/processed/online_retail.duckdb` (a few minutes).
 
 Later steps are added as each phase is completed.
 
@@ -103,6 +105,7 @@ online-retail-crm-analytics/
 |----------|---------|
 | [PROJECT_INFO.md](PROJECT_INFO.md) | Project charter: question, metrics, decision rules, scope, risks |
 | [docs/phase_00_setup.md](docs/phase_00_setup.md) | Phase 0 record: setup, issues and exit checklist |
+| [docs/phase_01_data_preparation.md](docs/phase_01_data_preparation.md) | Phase 1 record: provenance, profiling, data quality, cleaning and reconciliation |
 | [docs/data_dictionary.md](docs/data_dictionary.md) | Definition of every column |
 | [docs/cleaning_log.md](docs/cleaning_log.md) | Every change between the raw and clean data |
 | [docs/project_glossary.md](docs/project_glossary.md) | Terms used in the project |

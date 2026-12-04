@@ -393,7 +393,12 @@ This table is the Phase 0 snapshot. Validation results are tracked in [docs/assu
 
 # Project Notes
 
-Nothing has been confirmed from the data yet. Facts confirmed in Phase 1 are added here, with where they were confirmed.
+Confirmed in `notebooks/01_data_loading.ipynb` (4 December 2026):
+
+- The file matches its recorded checksum. It has two sheets, Year 2009-2010 (525,461 lines) and Year 2010-2011 (541,910 lines), 1,067,371 in total, as documented.
+- Both sheets have the same eight headers. Three differ from the names on the UCI page: `Invoice` (InvoiceNo), `Price` (UnitPrice) and `Customer ID` (CustomerID).
+- Every InvoiceDate value arrived as an Excel date; none arrived as text.
+- Customer ID is empty on 243,007 lines; every other value arrived as a whole number.
 
 ---
 

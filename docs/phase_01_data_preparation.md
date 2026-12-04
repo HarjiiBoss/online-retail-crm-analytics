@@ -18,8 +18,8 @@ It is to understand the evidence available for later analysis.
 
 | Field | Value |
 |--------|-------|
-| Status | Not Started |
-| Started | |
+| Status | In Progress |
+| Started | 2026-12-04 |
 | Completed | |
 | Owner | Taofeek Salami |
 | Last Updated | 2026-12-04 |
@@ -28,50 +28,50 @@ It is to understand the evidence available for later analysis.
 
 # Data Acquisition
 
-Document every dataset used during this phase.
-
 | Dataset | Source | Owner | Extraction Date | Refresh Frequency | Notes |
 |----------|--------|-------|-----------------|-------------------|------|
-| | | | | | |
+| UCI Online Retail II | [UCI Machine Learning Repository, dataset 502](https://archive.ics.uci.edu/dataset/502/online+retail+ii) | UCI Machine Learning Repository; cite Chen, D. (2012), https://doi.org/10.24432/C5CG6D | 29 October 2026 (download) | Historical; no updates | One Excel file, two sheets; read once into the DuckDB table `raw_lines` by `notebooks/01_data_loading.ipynb` |
 
 ## Provenance
 
 | File | Licence | Original Publisher | SHA-256 Checksum | Download Date | Row Count |
 |------|---------|--------------------|------------------|---------------|-----------|
-| | | | | | |
+| `online_retail_II.xlsx` | CC BY 4.0 | UCI Machine Learning Repository | `bcbe73b35f5b7babf197fb0cb983a11f5d9ff929078d4aa53d171b1f2df2e980` | 29 October 2026 | 1,067,371 (525,461 in Year 2009-2010, 541,910 in Year 2010-2011), matching the documented total |
 
-<!-- The loading notebook stops if the checksum differs (Playbook Phase 1 → Data Provenance). -->
+The loading notebook checks the checksum before reading and stops if it differs.
 
 ---
 
 # Dataset Overview
 
-Provide a high-level description of the dataset and its relevance to the business problem.
+Invoice lines from a UK-based online retailer, one line per product on an invoice, with the invoice number and date, stock code and description, quantity and unit price, Customer ID and country. Linking lines to customers by Customer ID gives each customer's purchase history, which every analysis in this project is built from.
 
 ---
 
 # Initial Data Profiling
 
-Record the initial characteristics of the dataset before any modifications.
-
 | Item | Value |
 |------|-------|
-| Row Count | |
-| Column Count | |
-| Observation Unit | |
-| Time Coverage | |
-| Target Variable | |
-| Primary Identifier | |
+| Row Count | 1,067,371 (Year 2009-2010: 525,461; Year 2010-2011: 541,910) |
+| Column Count | 8 in the file; the raw layer adds `source_sheet`, `source_row` and one arrival-type column per field |
+| Observation Unit | One invoice line: one product on one invoice |
+| Time Coverage | 1 December 2009 to 9 December 2011 according to the documentation; checked against the parsed dates in `02_cleaning_eda.ipynb` |
+| Target Variable | None: no outcome is recorded in the data. Inactivity and P(alive) are defined in PROJECT_INFO.md → Analysis Rules |
+| Primary Identifier | No single column; `source_sheet` and `source_row` identify each line in the raw layer |
 
 ---
 
 # Variable Summary
 
-Document the major variable groups within the dataset.
-
 | Variable Group | Description |
 |---------------|-------------|
-| | |
+| Invoice | `Invoice` (UCI: InvoiceNo): 1,047,871 values arrived as whole numbers and 19,500 as text; text values are checked for the documented "C" cancellation prefix in `02_cleaning_eda.ipynb`. `InvoiceDate`: all 1,067,371 values arrived as Excel dates, none as text |
+| Product | `StockCode`: 932,385 values arrived as whole numbers and 134,986 as text. `Description`: 1,062,985 text values, 4,382 empty and 4 that arrived as numbers |
+| Quantity and price | `Quantity`: all whole numbers. `Price` (UCI: UnitPrice): 1,057,347 decimals and 10,024 whole numbers |
+| Customer | `Customer ID` (UCI: CustomerID): 824,364 whole numbers and 243,007 empty. `Country`: all text |
+| Load lineage | Added by the loading notebook: `source_sheet`, `source_row` (Excel row number) and `<column>__type` (the Python type each value arrived as) |
+
+Counts from `outputs/raw_cell_types.csv`.
 
 ---
 
@@ -259,11 +259,11 @@ Identify risks that may influence interpretation or later modelling.
 
 <!-- The reasoning behind this phase's choices, written for a reviewer such as a hiring manager or a client's analyst (Playbook Part V → Reasoning in the Project Files). One block per method, rule or definition; state each point once, plainly. This is a decision record, not a tutorial: background on how a method works belongs in analyst-knowledge-base. Delete the example block if the phase used none. -->
 
-### [Method, rule or definition]
+### Raw layer as text with arrival types
 
-- **Decision:** what was used, with its settings
-- **Alternatives considered:** and why they were not used
-- **How to read the result:** what the output means for the business question, and its limits
+- **Decision:** both sheets are read once with openpyxl in read-only mode and stored in the DuckDB table `raw_lines`, every value as text (Excel dates in ISO form), with each value's original Python type, its sheet and its Excel row number. The table is rebuilt with `CREATE OR REPLACE` on every run.
+- **Alternatives considered:** `pandas.read_excel(..., dtype=str)` converts cells to text before their types can be seen, which would hide whether dates arrived as dates or as text. Parquet files would need `pyarrow` and move the clean layer out of SQL.
+- **How to read the result:** the type counts are evidence about the file, not cleaning. Every InvoiceDate arrived as an Excel date, so the day/month swap that withdrew the earlier project cannot happen at load; dates are still parsed with an explicit format in `02_cleaning_eda.ipynb`.
 
 ---
 
@@ -273,7 +273,8 @@ Identify risks that may influence interpretation or later modelling.
 
 | Part | What the AI tool did | How it was checked |
 |------|----------------------|--------------------|
-| | | |
+| `notebooks/01_data_loading.ipynb` | Wrote the notebook | The author ran it from a restarted kernel; the row count matches the documented total, the notebook asserts that `raw_lines` holds every row read, and `check_notebooks.py` passes |
+| This document's provenance, profiling and variable summary | Wrote the sections from the notebook's saved outputs | Every count is taken from the notebook output or `outputs/raw_cell_types.csv`; reviewed by the author in `git diff` |
 
 ---
 
