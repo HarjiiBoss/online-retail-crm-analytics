@@ -111,7 +111,7 @@ Summary: 134,986 stock codes arrived as text. Of these, 128,892 lines (1,652 cod
 
 ## Timestamp Integrity
 
-Summary: every InvoiceDate arrived as an Excel date and parses with the explicit format `%Y-%m-%d %H:%M:%S`; no value is empty or fails (Analysis Rules → Date parsing). The first and last dates are 1 December 2009 and 9 December 2011, matching the documentation. All 31 days of the month appear, with 57.73% of lines on days 13 to 31, so dates were not read with day and month swapped. Of 45,330 all-digit invoice numbers, 6 carry a first date earlier than a lower-numbered invoice. Lines per month run from 27,707 to 84,711 in full months; December 2011 has 25,526 lines over nine days (`outputs/date_checks.csv`, `outputs/raw_lines_by_month.csv`).
+Summary: every InvoiceDate arrived as an Excel date and parses with the explicit format `%Y-%m-%d %H:%M:%S`; no value is empty or fails (Analysis Rules → Date parsing). The first and last dates are 1 December 2009 and 9 December 2011, matching the documentation. All 31 days of the month appear, with 57.73% of lines on days 13 to 31, so dates were not read with day and month swapped. Of 45,330 all-digit invoice numbers, 6 carry a first date earlier than a lower-numbered invoice; each is 1 minute earlier than the invoice numbered just below it, on the same day (`outputs/invoice_order_exceptions.csv`), so they are logged with no change. Lines per month run from 27,707 to 84,711 in full months; December 2011 has 25,526 lines over nine days (`outputs/date_checks.csv`, `outputs/raw_lines_by_month.csv`).
 
 ---
 
@@ -172,7 +172,7 @@ Source: `outputs/reconciliation.csv`. Each line has one role, in this order (`ou
 
 Date format or locale set at import: every InvoiceDate arrived as an Excel date value; the loading notebook stored it as ISO text and the clean layer parses it with the explicit format `%Y-%m-%d %H:%M:%S`.
 
-Dates checked against an ordered key (invoice or ID numbers): yes. Of 45,330 all-digit invoice numbers, 6 carry a first date earlier than a lower-numbered invoice.
+Dates checked against an ordered key (invoice or ID numbers): yes. Of 45,330 all-digit invoice numbers, 6 carry a first date earlier than a lower-numbered invoice, each by 1 minute on the same day; logged, no change.
 
 ---
 
