@@ -9,8 +9,8 @@
 | Field | Value |
 |--------|-------|
 | Project | Online Retail CRM Analytics: Segmentation, Retention & Customer Value |
-| Dataset | |
-| Source | |
+| Dataset | UCI Online Retail II, `online_retail_II.xlsx` (raw layer: DuckDB table `raw_lines`) |
+| Source | [UCI Machine Learning Repository, dataset 502](https://archive.ics.uci.edu/dataset/502/online+retail+ii) |
 | Last Updated | 2026-12-04 |
 
 ---
@@ -32,7 +32,11 @@ Cleaning decisions should preserve analytical evidence whenever possible.
 
 | Date | Variable(s) | Issue Observed | Extent / Frequency | Action Taken | Justification | Potential Impact |
 |------|-------------|----------------|--------------------|--------------|---------------|------------------|
-| | | | | | | |
+| 2026-12-04 | StockCode | 63 stock codes do not follow the documented five-digit pattern or its letter-suffix variant | 6,094 lines (`outputs/stockcodes_other_pattern.csv`); of these, 5,913 lines across 26 codes are not products (`outputs/non_product_codes.csv`) | Classed by code and description. Not products (flagged `non_product` in the clean layer): POST, DOT, C2, C3 (postage and carriage); M, m, ADJUST, ADJUST2, B (manual entries and adjustments); D, AMAZONFEE, CRUK, BANK CHARGES (discount, fee, commission, bank charges); S (samples); TEST001, TEST002 (test products); GIFT and every `gift_0001_` code (gift vouchers). Products: the `DCGS…` codes, PADS, SP1002 and 47503J. Line counts per code: `outputs/non_product_codes.csv` | Analysis Rules → Valid product line: purchases and order values describe goods bought. Gift vouchers are prepaid money; counting them as goods would count the same money again when the voucher is spent | Non-product lines are kept and flagged, so they stay in business totals as their own line (Analysis Rules → Non-product revenue) |
+| 2026-12-04 | All columns | Both sheets hold the eight trading days 1 to 9 December 2010 | 22,523 lines in each sheet (`outputs/sheet_overlap.csv`) | The 2010-2011 sheet's lines are kept; the 2009-2010 sheet's lines dated 1 to 9 December 2010 are flagged `overlap_copy`, after the clean-layer notebook confirms the two copies match line for line. If they do not match, the difference is reported before any flag is set | December 2010 belongs to the 2010-2011 sheet's year; keeping both copies would count eight days twice (Analysis Rules → Copies) | None if the copies match |
+| 2026-12-04 | All columns | Lines repeated exactly (every column identical) within one sheet | 10,705 groups, 11,491 extra copies, counted before the overlap is handled (`outputs/duplicate_lines.csv`); recounted after it in the clean-layer notebook | Every extra copy is flagged `duplicate_copy` and left out of every count and total; one copy of each line stays | A till usually records a repeated item as a higher quantity, so identical lines at the same minute look more like export repeats; the data cannot prove it, so this is a judgement (Analysis Rules → Copies). Purchases (customer-days) do not change | Revenue and order values are lower than with the copies kept; their count and value are reported in the reconciliation |
+| 2026-12-04 | StockCode | Spaces at the start or end of a stock code | 1 line (`47503J` stored with a trailing space) | Leading and trailing spaces trimmed in the clean layer | The line then matches its product and the five-digits-plus-letters pattern | One line moves to its product code |
+| 2026-12-04 | Invoice, StockCode, Quantity, Customer ID | Orders cancelled in full still count as purchases and order values under the Phase 0 rules | 6,516 cancellation lines match an earlier purchase by the same customer, product and quantity (`outputs/cancellation_matching.csv`); the largest is 80,995 units | Each cancellation is paired with the most recent unpaired matching purchase; both lines are flagged `reversed` and left out of purchases, order value and net customer revenue (Analysis Rules → Reversed purchases, revision 1.2) | A fully cancelled order is not a purchase; without the pairing it would create a buying occasion and an order value with no sale behind it | Fewer purchases and lower order values for customers who cancel whole lines; pairing counts reported in the reconciliation (A-010) |
 
 ---
 
@@ -42,7 +46,8 @@ Document how missing values were handled.
 
 | Variable | Missing (%) | Method Used | Justification |
 |----------|-------------|-------------|---------------|
-| | | | |
+| Customer ID | 22.77% of lines (243,007) | Kept as missing; lines stay in business totals and are left out of customer analyses | No other column identifies the customer; imputing an ID would invent customers (Analysis Rules → Customer population) |
+| Description | 0.41% of lines (4,382) | Kept as missing | Description is not used in any metric; stock code identifies the product |
 
 ---
 
@@ -52,7 +57,8 @@ Document duplicate observations and how they were addressed.
 
 | Dataset / Table | Duplicate Count | Action Taken | Justification |
 |-----------------|-----------------|--------------|---------------|
-| | | | |
+| `raw_lines`, 2009-2010 sheet, 1 to 9 December 2010 | 22,523 lines also held in the 2010-2011 sheet | Flagged `overlap_copy` | Same days held in both sheets |
+| `raw_lines`, within one sheet | 11,491 extra copies in 10,705 groups (before the overlap is handled) | Flagged `duplicate_copy` | Exact repeats treated as export repeats; a judgement |
 
 ---
 

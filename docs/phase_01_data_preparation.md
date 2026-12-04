@@ -87,7 +87,7 @@ Summary: Customer ID is empty on 243,007 of 1,067,371 lines (22.77%) and Descrip
 
 ## Duplicate Records
 
-Summary:
+Summary: the two sheets overlap. The 2009-2010 sheet runs to 9 December 2010 and the 2010-2011 sheet starts on 1 December 2010, so both hold the eight trading days from 1 to 9 December 2010, with 22,523 lines each (`outputs/sheet_overlap.csv`). Comparing all eight source columns, 22,202 groups of identical lines appear in both sheets (22,844 extra copies), and a further 10,705 groups repeat within one sheet (22,196 lines, 11,491 extra copies) (`outputs/duplicate_lines.csv`). The decisions on the overlap and on duplicates within a sheet are recorded under Cleaning Decisions.
 
 ---
 
@@ -99,7 +99,7 @@ Summary: 19,500 invoice numbers arrived as text. All of them are a letter follow
 
 ## Outliers
 
-Summary:
+Summary: on product lines, quantity runs from −80,995 to 80,995 (median 3, 99.9th percentile 500) and price from 0 to 1,157.15 (median 2.10, 99.9th percentile 35.75) (`outputs/quantity_price_percentiles.csv`). The two largest quantities, 80,995 and 74,215 units, each have a cancellation of the same quantity by the same customer and product. The next eight are orders of 10,000 to 19,152 units of items priced 0.25 or less; two of them have a price of 0. Large values are kept; the largest customers are flagged and tested as a sensitivity check (Analysis Rules → Largest customers).
 
 ---
 
@@ -117,13 +117,19 @@ Summary: every InvoiceDate arrived as an Excel date and parses with the explicit
 
 ## Potential Data Leakage
 
-Summary:
+Summary: no column records an outcome, so the raw data holds nothing that could leak into a model. Leakage in this project would come from time: holdout purchases entering the calibration fit, or gaps that end after the cut-off shaping T. Both are prevented by the Analysis Rules (Calibration and holdout; Inactivity threshold), and the split is applied by date in Phase 4.
 
 ---
 
 ## Other Data Quality Issues
 
 Summary:
+
+- The six "A" invoices are all stock code B, "Adjust bad debt", with no Customer ID, quantity 1 and prices from −53,594.36 to 11,062.06. Code B is already on the non-product list, so none is a purchase.
+- By sign: 1,037,021 lines are product lines with a positive quantity and price on invoices that are not cancellations. Cancellations hold 18,286 product lines and 1,208 non-product lines. A further 3,455 product lines have a negative quantity and a price of 0, and 2,696 a positive quantity and a price of 0; of these 6,151 zero-price lines, 6,089 have no Customer ID (`outputs/quantity_price_signs.csv`). Zero-price lines are not valid product lines (Analysis Rules → Valid product line).
+- Of 17,934 cancellation lines with a Customer ID and a product code, 16,398 follow an earlier purchase of the same product by the same customer, and 6,516 of those match its quantity exactly (`outputs/cancellation_matching.csv`).
+- 13 of 5,942 customers have lines in two countries (`outputs/customers_by_country_count.csv`); each takes the country of their first purchase (Analysis Rules → Customer country).
+- Every stock code that arrived as a number has five digits. One line stores `47503J` with a trailing space, which is why it did not match the five-digits-plus-letters pattern.
 
 ---
 
@@ -133,7 +139,11 @@ Summarize the major cleaning activities performed during this phase.
 
 | Activity | Reason | Related Documentation |
 |----------|--------|-----------------------|
-| | | Cleaning Log |
+| Non-product stock codes listed and flagged (postage and carriage, manual and adjustment entries, discounts, fees, commission, bank charges, samples, test products, gift vouchers); `DCGS…`, PADS, SP1002 and 47503J kept as products | Analysis Rules → Valid product line | Cleaning Log |
+| The 2009-2010 sheet's lines for 1 to 9 December 2010 flagged `overlap_copy`; the 2010-2011 sheet's copy kept | The two sheets overlap on those days (Analysis Rules → Copies) | Cleaning Log |
+| Exact repeats within a sheet flagged `duplicate_copy`, one copy kept | Treated as export repeats, a judgement (Analysis Rules → Copies) | Cleaning Log |
+| Stock codes trimmed of leading and trailing spaces | One code stored with a trailing space | Cleaning Log |
+| Fully cancelled purchase lines paired with their cancellation and flagged `reversed` | A cancelled order is not a purchase (Analysis Rules → Reversed purchases, revision 1.2) | Cleaning Log; A-010 |
 
 ---
 
