@@ -1,10 +1,10 @@
 # Online Retail CRM Analytics: Segmentation, Retention & Customer Value
 
-<!-- One sentence: what the project analyses and what decision it supports. -->
+CRM analysis of two years of UK online retail transactions: which customers to protect, win back or leave alone, and how much revenue sits with customers who are probably no longer active.
 
 Built with the Data Analysis Playbook v3.10.1.
 
-> **Status:** Phase 0 in progress. Findings will be added when the project is complete.
+> **Status:** Phase 0 complete. Findings will be added when the project is complete.
 
 <!-- Add an Executive Summary section (key findings, business impact, recommendations) in Phase 5, once the analysis is finished. Until then the status line above is enough. -->
 
@@ -12,20 +12,20 @@ Built with the Data Analysis Playbook v3.10.1.
 
 # Business Problem
 
-To be defined in Phase 0
+The retailer's customers, many of them wholesalers, have no contract to cancel: they stop ordering without notice. The CRM team needs to know which customers are probably no longer active, which valuable customers are at risk, and how much revenue depends on customers who may already be lost.
 
 # Business Question
 
-To be defined in Phase 0
+Which customers should the CRM team protect, win back or leave alone, and how much of the revenue base sits with customers who are probably no longer active?
 
 ---
 
 # Approach
 
-<!-- Primary and secondary metrics, the decision rule (for experiments), validity checks and the tool stack, in a few bullet points. -->
-
-- **Primary metric:**
-- **Stack:**
+- **Primary metric:** revenue at risk, each customer's net revenue over the last year weighted by the model's probability that they are no longer active; an upper bound.
+- **Methods:** RFM segmentation and cohort retention in SQL; an inactivity rule from repeat customers' gaps between purchases; MBG/NBD and Gamma-Gamma for P(alive) and customer value, checked on a holdout period against a pass mark set in advance; k-means clustering compared with the RFM segments.
+- **Rules:** every definition and threshold was fixed and committed before the data file was opened ([PROJECT_INFO.md → Analysis Rules](PROJECT_INFO.md#analysis-rules)).
+- **Stack:** SQL in DuckDB; Python (pandas, PyMC-Marketing, scikit-learn); Tableau Public.
 
 Full scoping (hypotheses, metric definitions, scope, risks and assumptions): [PROJECT_INFO.md](PROJECT_INFO.md)
 
@@ -35,18 +35,18 @@ Full scoping (hypotheses, metric definitions, scope, risks and assumptions): [PR
 
 | Item | Details |
 |------|---------|
-| Source | |
-| Contents | |
-| Licence | |
-| Size | |
+| Source | [UCI Machine Learning Repository: Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii). Chen, D. (2012). Online Retail II [Dataset]. [doi](https://doi.org/10.24432/C5CG6D) |
+| Contents | Invoice lines (invoice, stock code, description, quantity, date, price, customer ID, country) from a UK-based online retailer, December 2009 to December 2011, according to the documentation |
+| Licence | Creative Commons Attribution (CC BY) |
+| Size | One Excel file with two sheets |
 
-<!-- State whether the data is stored in the repository. If not, point to Reproducibility for how to download it. -->
+The data file is not stored in this repository; Reproducibility explains how to download and check it.
 
 ---
 
 # Progress
 
-- [ ] Phase 0 — Scoping & Project Setup
+- [x] Phase 0 — Scoping & Project Setup
 - [ ] Phase 1 — Data Loading, Cleaning & Exploration
 - [ ] Phase 2 — Business Analysis
 - [ ] Phase 3 — Analytical Method Selection
@@ -66,8 +66,12 @@ Full scoping (hypotheses, metric definitions, scope, risks and assumptions): [PR
    pip install -r requirements.txt
    ```
 2. Copy `.env.example` to `.env` and fill in your own values.
+3. Download `online_retail_II.xlsx` from the UCI page linked under Dataset, place it in `data/raw/`, and check it against the committed checksum:
+   ```bash
+   cd data/raw && shasum -a 256 -c SHA256SUMS.txt && cd ../..
+   ```
 
-<!-- Add one step per action needed to rebuild the results: database setup, data download with its checksum check, then each notebook and SQL script in order. -->
+Later steps are added as each phase is completed.
 
 ---
 
@@ -113,7 +117,7 @@ online-retail-crm-analytics/
 
 # License
 
-The code and documentation in this repository are released under the MIT License. <!-- State the dataset's own licence or terms, or say they are unknown. -->
+The code and documentation in this repository are released under the MIT License. The dataset is not part of this repository: it is published by the UCI Machine Learning Repository under a Creative Commons Attribution licence and is credited under Dataset.
 
 ---
 

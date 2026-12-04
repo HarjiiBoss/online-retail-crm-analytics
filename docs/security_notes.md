@@ -1,45 +1,41 @@
 # Security Notes
 
-<!-- Document security, privacy, and compliance considerations throughout the project. -->
-
----
-
 # Data Classification
 
 | Dataset | Classification | Notes |
 |----------|----------------|-------|
-| | Public / Internal / Confidential | |
+| UCI Online Retail II (`online_retail_II.xlsx`) | Public | Published under CC BY 4.0. Customers appear only as a numeric Customer ID and a country; according to the documentation there are no names, contact details or payment data |
 
 ---
 
 # Sensitive Information Review
 
-- [ ] No passwords committed
-- [ ] No API keys committed
-- [ ] No database credentials committed
-- [ ] No access tokens committed
-- [ ] No confidential client data committed
-- [ ] Personally identifiable information (PII) reviewed
-- [ ] Dataset anonymized where required
+- [x] No passwords committed
+- [x] No API keys committed
+- [x] No database credentials committed
+- [x] No access tokens committed
+- [x] No confidential client data committed
+- [ ] Personally identifiable information (PII) reviewed: checked against the file in Phase 1 (columns and free-text descriptions)
+- [x] Dataset anonymized where required: not required; customers are identified only by a number in the published data
 
 ---
 
 # Environment Configuration
 
-- [ ] `.env` file created (if required)
-- [ ] `.env` included in `.gitignore`
-- [ ] Secrets loaded securely
-- [ ] Local environment tested
+- [x] `.env` file created (if required)
+- [x] `.env` included in `.gitignore`
+- [x] Secrets loaded securely: not applicable, the project uses no credentials
+- [x] Local environment tested
 
 ---
 
 # Repository Security
 
-- [ ] `.gitignore` verified
-- [ ] Raw data excluded where appropriate
-- [ ] Processed data reviewed before commit
-- [ ] Large files handled appropriately
-- [ ] License requirements reviewed
+- [x] `.gitignore` verified: raw and processed data, `.env`, and DuckDB database files (`*.duckdb`, `*.duckdb.wal`) are ignored
+- [x] Raw data excluded where appropriate: the Excel file is linked into `data/raw/` and ignored; only `SOURCE.txt` and `SHA256SUMS.txt` are committed
+- [ ] Processed data reviewed before commit: checked at each phase close
+- [x] Large files handled appropriately: the pre-commit hook blocks files over 5 MB
+- [x] License requirements reviewed
 
 ---
 
@@ -47,7 +43,7 @@
 
 | Dataset | License / Usage Terms | Compliant |
 |----------|-----------------------|-----------|
-| | | |
+| UCI Online Retail II | CC BY 4.0: sharing and adaptation allowed with credit. Cite Chen, D. (2012), Online Retail II [Dataset], UCI Machine Learning Repository, https://doi.org/10.24432/C5CG6D | Yes: credited in the README and PROJECT_INFO.md; the data file is not redistributed |
 
 ---
 
@@ -55,7 +51,8 @@
 
 | Risk | Potential Impact | Mitigation | Status |
 |------|------------------|------------|--------|
-| | | | |
+| A processed file or DuckDB database holding every row is committed | The full dataset is republished from this repository | `data/processed/*`, `*.duckdb` and `*.duckdb.wal` ignored; files staged by name; 5 MB hook | Controlled |
+| Customer-level tables (one row per customer) saved to `outputs/` | Customer IDs with values are published with the results | Only aggregated tables go to `outputs/`; checked at each phase close | Open, checked each phase |
 
 ---
 
@@ -71,4 +68,4 @@
 
 # Notes
 
-Record any additional security or compliance considerations.
+The project uses no credentials: the data is a public file read from disk, and DuckDB runs in the Python process.
