@@ -149,20 +149,30 @@ Summarize the major cleaning activities performed during this phase.
 
 # Raw-to-Clean Reconciliation
 
-<!-- Every difference must be explained by a logged cleaning decision (Playbook Phase 1 → Reconcile Raw and Clean). -->
-
 | Check | Raw | Clean | Difference | Explained by |
 |-------|-----|-------|------------|--------------|
-| Row count | | | | |
-| Distinct keys | | | | |
-| Category counts | | | | |
-| Numeric column totals | | | | |
-| Values that failed type conversion | | | | |
-| Date range (earliest – latest) | | | | |
+| Row count | 1,067,371 | 1,067,371 | 0 | Lines are flagged, never removed |
+| Distinct keys | 53,628 invoices; 5,942 Customer IDs | 53,628; 5,942 | 0 | — |
+| Category counts | 43 countries | 43 | 0 | — |
+| Numeric column totals | Quantity × price: £19,287,250.57 | £19,287,250.57 | 0 (to the penny) | Line roles below |
+| Values that failed type conversion | 0 quantity, 0 price, 0 Customer ID, 0 dates | — | — | — |
+| Date range (earliest – latest) | 2009-12-01 07:45 – 2011-12-09 12:50 | same | none | — |
 
-Date format or locale set at import: <!-- for example, "English (United States), m/d/yyyy" -->
+Source: `outputs/reconciliation.csv`. Each line has one role, in this order (`outputs/clean_line_roles.csv`):
 
-Dates checked against an ordered key (invoice or ID numbers): <!-- yes / not applicable, with the result -->
+| Line role | Lines with Customer ID | Lines without | Revenue with Customer ID | Revenue without |
+|-----------|-----------------------:|--------------:|-------------------------:|----------------:|
+| Overlap copy | 14,803 | 7,720 | £304,623.35 | £72,865.10 |
+| Duplicate copy | 11,676 | 136 | £53,677.75 | £550.67 |
+| Reversed pair (both lines) | 12,456 | 0 | £55,582.66 | £0.00 |
+| Not a product | 3,641 | 2,160 | −£68,601.42 | −£3,263.95 |
+| Valid product line | 770,368 | 226,761 | £16,460,264.94 | £2,575,278.90 |
+| Counted cancellation | 11,359 | 328 | −£157,254.89 | −£6,472.54 |
+| Other (zero price) | 61 | 5,902 | £0.00 | £0.00 |
+
+Date format or locale set at import: every InvoiceDate arrived as an Excel date value; the loading notebook stored it as ISO text and the clean layer parses it with the explicit format `%Y-%m-%d %H:%M:%S`.
+
+Dates checked against an ordered key (invoice or ID numbers): yes. Of 45,330 all-digit invoice numbers, 6 carry a first date earlier than a lower-numbered invoice.
 
 ---
 
@@ -170,88 +180,62 @@ Dates checked against an ordered key (invoice or ID numbers): <!-- yes / not app
 
 Confirm supporting documentation has been maintained throughout this phase.
 
-- [ ] Data Dictionary
-- [ ] Cleaning Log
-- [ ] Assumption Register
-- [ ] Project Glossary
+- [x] Data Dictionary
+- [x] Cleaning Log
+- [x] Assumption Register
+- [x] Project Glossary
 
 ---
 
 # Exploratory Data Analysis (EDA)
 
+Charts are in `notebooks/02_cleaning_eda.ipynb` only; none is kept. Nothing in Phase 1 computes RFM scores, retention, the inactivity threshold or a model.
+
 ## Univariate Analysis
 
-Summarize key distributional characteristics.
-
--
-
--
-
--
+- The customer table holds 5,839 customers with at least one valid purchase; 103 further Customer IDs have none (only cancellations, non-product or zero-price lines).
+- Purchases (customer-days) per customer are right-skewed: 1,667 customers made one purchase over the full period, and a small number made more than 50.
+- Net revenue per customer, on a log scale, forms a single hump centred near £1,000; 7 customers have zero or negative net revenue.
+- The largest 1% of customers (59, each with net revenue of £26,358.18 or more) hold 31.14% of customers' net revenue (`outputs/customer_table_summary.csv`).
+- 1,691 customers made their first purchase in the warm-up months, December 2009 to February 2010.
 
 ---
 
 ## Bivariate Analysis
 
-Summarize important relationships identified between variables.
-
--
-
--
-
--
+- Valid product lines and customers with a purchase, per month, rise from September and peak in November in both 2010 and 2011, then fall back from December to February.
 
 ---
 
 ## Multivariate Analysis (if applicable)
 
-Summarize higher-order relationships explored during EDA.
-
--
-
--
-
--
+Not done in Phase 1. Behaviour features are combined in the k-means clustering in Phase 4.
 
 ---
 
 # Initial Observations
 
-Record observations supported directly by the data.
-
-These observations should describe patterns rather than explain causes.
-
--
-
--
-
--
+- The two sheets hold identical lines for 1 to 9 December 2010; 22,523 lines are flagged as overlap copies.
+- 11,812 lines are exact repeats within a sheet and are flagged as duplicate copies.
+- 6,228 purchase lines are reversed by a cancellation of the same product and quantity from the same customer; the pairs net to £55,582.66, so in some pairs the cancellation's price differs from the purchase's.
+- Customer IDs are missing on 22.77% of lines; their share of revenue is reported in Phase 2 (Analysis Rules → Customer population).
 
 ---
 
 # Initial Hypotheses
 
-Document hypotheses generated during exploration.
-
-These should guide later analysis and should **not** be presented as conclusions.
-
--
-
--
-
--
+- Buying follows a yearly pattern, rising each autumn. If so, the purchase model's steady-rate assumption (A-007) is strained, and the 26-week holdout (June to December 2011) contains an autumn peak while the calibration period contains one autumn. To be checked against the Phase 2 monthly trend and the Phase 4 pass mark.
+- With 1,667 one-purchase customers, P(alive) for a large group rests on MBG/NBD's drop-out after the first purchase.
+- With 31.14% of net revenue in 59 customers, the largest customers may drive Gamma-Gamma and revenue at risk; the four reruns without them (Analysis Rules → Largest customers) test this.
 
 ---
 
 # Data Risks
 
-Identify risks that may influence interpretation or later modelling.
-
--
-
--
-
--
+- Seasonality against a steady-rate purchase model (A-007).
+- About one line in five has no Customer ID, so customer analyses cover part of the business only (share of revenue reported in Phase 2).
+- Reversed pairs whose prices differ (A-010): removing both lines removes £55,582.66 more than the cancellations alone would.
+- Customers active before December 2009 look newer than they are (A-005); 1,691 customers are in the warm-up group.
 
 ---
 
@@ -269,6 +253,24 @@ Identify risks that may influence interpretation or later modelling.
 
 <!-- The reasoning behind this phase's choices, written for a reviewer such as a hiring manager or a client's analyst (Playbook Part V → Reasoning in the Project Files). One block per method, rule or definition; state each point once, plainly. This is a decision record, not a tutorial: background on how a method works belongs in analyst-knowledge-base. Delete the example block if the phase used none. -->
 
+### Copies
+
+- **Decision:** the 2009-2010 sheet's lines for 1 to 9 December 2010 are flagged `overlap_copy` after an `EXCEPT ALL` comparison found the two copies identical; within each sheet, every extra copy of a line repeated exactly on the eight source columns is flagged `duplicate_copy` (Analysis Rules → Copies).
+- **Alternatives considered:** keeping the 2009-2010 copy gives the same result when the copies are identical; keeping exact repeats would count them as second scans, which the data cannot show.
+- **How to read the result:** copies are left out of every count and total. Purchases (customer-days) do not change; revenue and order values are lower than with the repeats kept.
+
+### Reversed purchase pairing
+
+- **Decision:** within each customer, stock code and quantity, lines are read in time order; each cancellation reverses the most recent unpaired purchase no later than it (a stack). Only lines with a Customer ID and a product code that are not copies take part. Both lines are flagged `reversed` (Analysis Rules → Reversed purchases).
+- **Alternatives considered:** pairing with the earliest purchase instead would reverse an older order than the one most likely cancelled; netting the cancellation only (the Phase 0 rule) left fully cancelled orders counting as purchases with large order values.
+- **How to read the result:** 6,228 pairs. Partial cancellations are not paired and reduce net customer revenue only. The pairs do not net to zero, so some cancellations carry a different price (A-010).
+
+### Clean layer as flags and the customer table
+
+- **Decision:** `clean_lines` keeps every raw line with types, `line_revenue` and flags, and two role columns, `valid_product_line` and `counted_cancellation`; the customer table holds customers with at least one valid purchase, with full-period purchases and net revenue, country of first purchase, the warm-up flag and the largest-customer flag (99th percentile of net revenue, ties included). All SQL is in `sql/01_data_preparation.sql`.
+- **Alternatives considered:** deleting excluded lines would make the reconciliation impossible and hide what each rule removed.
+- **How to read the result:** every line has one role and the roles add up to the raw total; later phases read the role columns rather than repeating the rules.
+
 ### Raw layer as text with arrival types
 
 - **Decision:** both sheets are read once with openpyxl in read-only mode and stored in the DuckDB table `raw_lines`, every value as text (Excel dates in ISO form), with each value's original Python type, its sheet and its Excel row number. The table is rebuilt with `CREATE OR REPLACE` on every run.
@@ -283,6 +285,8 @@ Identify risks that may influence interpretation or later modelling.
 
 | Part | What the AI tool did | How it was checked |
 |------|----------------------|--------------------|
+| `notebooks/02_cleaning_eda.ipynb`, parts 2 and 3, and `sql/01_data_preparation.sql` | Wrote the quality checks, the clean-layer SQL, the pairing and the reconciliation; ran them on a small made-up table built to hit each flag before the author ran them | The author ran the notebook from a restarted kernel; the overlap check and every reconciliation check passed; figures are quoted from the saved outputs |
+| Data dictionary, glossary and this document's Phase 1 sections | Wrote them from the saved outputs and charts | Every figure traced to an output file or the notebook; reviewed by the author in `git diff` |
 | `notebooks/02_cleaning_eda.ipynb`, part 1 | Wrote the date checks, profiling, prefix and stock-code queries and the personal data review; tested the queries on a small made-up table before the author ran it | The author ran it from a restarted kernel; every stop condition passed; results are quoted from the saved outputs |
 | `notebooks/01_data_loading.ipynb` | Wrote the notebook | The author ran it from a restarted kernel; the row count matches the documented total, the notebook asserts that `raw_lines` holds every row read, and `check_notebooks.py` passes |
 | This document's provenance, profiling and variable summary | Wrote the sections from the notebook's saved outputs | Every count is taken from the notebook output or `outputs/raw_cell_types.csv`; reviewed by the author in `git diff` |
