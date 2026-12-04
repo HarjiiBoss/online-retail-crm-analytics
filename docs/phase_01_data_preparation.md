@@ -217,7 +217,7 @@ Not done in Phase 1. Behaviour features are combined in the k-means clustering i
 
 - The two sheets hold identical lines for 1 to 9 December 2010; 22,523 lines are flagged as overlap copies.
 - 11,812 lines are exact repeats within a sheet and are flagged as duplicate copies.
-- 6,228 purchase lines are reversed by a cancellation of the same product and quantity from the same customer; the pairs net to £55,582.66, so in some pairs the cancellation's price differs from the purchase's.
+- 6,228 purchase lines are reversed by a cancellation of the same product and quantity from the same customer. The pairs net to £55,582.66: 6,010 have the same price on both lines, 169 have a cancellation priced lower (net £56,997.14) and 49 a cancellation priced higher (net −£1,414.48) (`outputs/reversed_pair_prices.csv`).
 - Customer IDs are missing on 22.77% of lines; their share of revenue is reported in Phase 2 (Analysis Rules → Customer population).
 
 ---
