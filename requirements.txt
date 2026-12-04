@@ -13,3 +13,5 @@ sqlalchemy
 openpyxl
 pre-commit
 nbclient
+duckdb
+pymc-marketing
