@@ -26,6 +26,9 @@ This document records the analyses run in Phase 4 and their results: the purchas
 | 4.1 Step 2: calibration fits | MBG/NBD and BG/NBD on 1 December 2009 to 9 June 2011 | PyMC-Marketing 1.5.0, MAP with flat priors, seed 42; each fit asserted to return one point |
 | 4.1 Step 3: holdout check | Predicted against actual purchases from 10 June to 9 December 2011, in total and by repeat-purchase group | Model pass mark (Analysis Rules) |
 | 4.1 Step 4: hand check | P(alive) for three customers from the fitted parameters | Closed-form MBG/NBD formula |
+| 4.2 Step 5: full-period refit | MBG/NBD and BG/NBD refitted for all 5,839 customers with T measured to 10 December 2011 (`sql/04_modelling.sql` steps 4 and 5); P(alive) and expected purchases over 26 weeks (182 days) | Reconciled with Phases 1 and 2: 32,717 purchases, 1,860 inactive customers, 4,247 in the grid population. MAP with flat priors, seed 42 |
+| 4.2 Step 6: P(alive) summaries | P(alive) for one-time and repeat customers under both models, and by RFM segment | Mean, median and share below 0.5 with Wilson intervals |
+| 4.2 Step 7: inactive rule against P(alive) | Cross-tab of the Phase 2 inactive flag (T = 281 days) against P(alive) below 0.5 | Agreement rate with Wilson interval (A-006) |
 
 ---
 
@@ -53,6 +56,18 @@ Sources: `outputs/model_calibration_summary.csv`, `model_parameters_calibration.
 - **Parameters.** MBG/NBD: $r = 0.7337$, $\alpha = 70.30$, $a = 0.2132$, $b = 5.757$ (time in days).
 - **Seasonality (A-007).** The holdout covers September to November 2011, the months of the autumn peak, and the model passes both parts. This tests the predictions over these six months; it does not show that each customer's buying rate is steady.
 
+## How likely is each customer to still be active?
+
+Sources: `outputs/model_parameters_full.csv`, `palive_summary.csv`, `palive_by_segment.csv`, `inactive_vs_palive.csv`. P(alive) is predicted by MBG/NBD refitted on the full period, as of 10 December 2011.
+
+- **Parameters.** The full-period fit gives $r = 0.7344$, $\alpha = 68.28$, $a = 0.1448$, $b = 3.337$. The purchase-rate parameters are close to the calibration fit ($r = 0.7337$, $\alpha = 70.30$); the drop-out parameters are lower ($a = 0.2132$, $b = 5.757$ in calibration).
+- **Most customers are predicted to be still buying.** Mean P(alive) is 0.880 and the median 0.939. 217 of 5,839 customers (3.72%; 95% interval 3.26% to 4.23%) have P(alive) below 0.5, all of them repeat customers.
+- **One-time buyers.** Under MBG/NBD their mean P(alive) is 0.865 and none is below 0.5; under BG/NBD every one of the 1,667 has P(alive) = 1, as the model's structure requires.
+- **By segment.** Lapsed customers have the lowest mean P(alive) (0.729) and the most customers below 0.5 (179 of 1,589, 11.26%). At risk (high value) has 9 of 224 below 0.5 (4.02%) and Hibernating 29 of 1,476 (1.96%); no customer in the other five segments is below 0.5. Recency and frequency drive both P(alive) and the segments, so these differences partly restate how the segments were built.
+- **Expected purchases.** MBG/NBD predicts 9,212.07 purchases by these 5,839 customers over the 26 weeks after the reference date.
+- **Inactive rule against P(alive) (A-006).** The two agree for 4,174 of 5,839 customers (71.48%; 70.31% to 72.63%). Of the 1,860 customers the rule calls inactive, 206 have P(alive) below 0.5 and 1,654 have P(alive) of 0.5 or more (mean 0.795). Of the 3,979 the rule calls active, 11 have P(alive) below 0.5. The rule marks far more customers as gone than the model does. Neither is a ground truth: the data has no record of who has stopped.
+- **What this means for the grid.** With P(alive) below 0.5 as the high-risk cut-off (fixed in Analysis Rules), few customers in the grid population will be high risk; revenue at risk, which weights every customer by 1 − P(alive), still counts the partial risk of the rest.
+
 ## Model (predictive models only)
 
 <!-- Delete this subsection if no predictive model was built. Otherwise: features and how each was built, held-out or out-of-time performance (AUC or Gini with recall and precision at the threshold used), and calibration. -->
@@ -67,6 +82,7 @@ Sources: `outputs/model_calibration_summary.csv`, `model_parameters_calibration.
 |----------|--------|----------------|
 | P(alive) by hand for three customers (validation plan) | The formula matches the library exactly (difference 0.0) for the first one-time buyer (0.9266), the first customer at the median repeat frequency (0.9464) and the heaviest buyer (0.9984) (`outputs/palive_hand_check.csv`) | Yes: the library computes P(alive) as the formula defines it |
 | BG/NBD in place of MBG/NBD on the holdout | Total ratio 0.9799; group ratios 0.931 to 1.112; would also pass | Yes |
+| Inactive rule (T = 281 days) against P(alive) below 0.5 (A-006) | Agree for 71.48% of customers; the rule calls 1,654 customers inactive whom the model gives P(alive) of 0.5 or more, the model flags 11 the rule calls active | Not a decision check: the rule is the fallback, which does not apply; the disagreement is reported as a limit on the rule |
 
 ---
 
@@ -113,6 +129,8 @@ Sources: `outputs/model_calibration_summary.csv`, `model_parameters_calibration.
 | Prior test | Simulated data with known MBG/NBD and Gamma-Gamma parameters and compared default and flat priors under MAP | Results reported in Methods Explained; the decision was the author's |
 | `sql/04_modelling.sql` steps 1 to 3 and the group 1 notebook cells | Wrote the model inputs, the fits, the pass-mark code and the hand check; checked the PyMC-Marketing 1.5.0 calls against the installed library and ran them on a small made-up table before the author ran them | The author ran the notebook from a restarted kernel; the reconciliation, one-draw and hand-check assertions passed |
 | This document's group 1 sections | Wrote Work Done, Decision, the holdout Results subsection and the first robustness rows from the saved outputs | Every figure traced to an output file; reviewed by the author in `git diff` |
+| `sql/04_modelling.sql` steps 4 and 5 and the group 2 notebook cells | Wrote the full-period inputs, the refits, the P(alive) summaries and the cross-tab; ran them on a small made-up table and checked that repeated MAP fits give identical parameters | The author ran the notebook from a restarted kernel; the reconciliation with Phases 1 and 2 passed |
+| This document's group 2 sections | Wrote the Work Done rows, the P(alive) Results subsection and the A-006 robustness row from the saved outputs | Every figure traced to an output file; reviewed by the author in `git diff` |
 
 ---
 

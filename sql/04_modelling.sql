@@ -99,6 +99,46 @@ SELECT COUNT(*)                                         AS customers,
        COUNT(*) FILTER (WHERE recency > T)              AS recency_above_T
 FROM model_calibration;
 
+-- @step 4: full-period inputs
+-- =============================================================================
+-- 4. One row per customer (5,839) with the model inputs over the full period,
+--    as of the reference date (Calibration and holdout rule: final scores
+--    come from a refit on the full period). T is measured to the reference
+--    date, 10 December 2011. The segment, the inactive flag at T (90th
+--    percentile) and the value-risk grid fields are attached for later steps.
+--    in_grid_population: a purchase in the RFM window and net customer
+--    revenue above zero in it (Value-risk grid population rule)
+-- =============================================================================
+CREATE OR REPLACE TABLE model_full AS
+SELECT c.customer_id,
+       c.purchases - 1                                         AS frequency,
+       date_diff('day', c.first_purchase, c.last_purchase)     AS recency,
+       date_diff('day', c.first_purchase, d.reference_date)    AS T,
+       c.warm_up,
+       c.largest_customer,
+       r.segment,
+       i.inactive                                              AS inactive_t90,
+       COALESCE(w.net_revenue, 0)                              AS rfm_net_revenue,
+       COALESCE(w.net_revenue, 0) > 0                          AS in_grid_population
+FROM customers c
+CROSS JOIN analysis_dates d
+JOIN customer_rfm r USING (customer_id)
+JOIN customer_inactivity i ON i.customer_id = c.customer_id AND i.percentile = 90
+LEFT JOIN customer_window_revenue w ON w.customer_id = c.customer_id AND w.time_window = 'RFM window';
+
+-- @step 5: full-period inputs check
+-- =============================================================================
+-- 5. Totals for the notebook's reconciliation with the Phase 2 tables.
+-- =============================================================================
+SELECT COUNT(*)                                         AS customers,
+       SUM(frequency + 1)                               AS purchases,
+       COUNT(*) FILTER (WHERE frequency = 0)            AS one_time_customers,
+       COUNT(*) FILTER (WHERE inactive_t90)             AS inactive_t90,
+       COUNT(*) FILTER (WHERE in_grid_population)       AS grid_population,
+       COUNT(*) FILTER (WHERE recency > T)              AS recency_above_T,
+       MIN(T)                                           AS min_T
+FROM model_full;
+
 -- =============================================================================
 -- Related Documentation
 -- =============================================================================
