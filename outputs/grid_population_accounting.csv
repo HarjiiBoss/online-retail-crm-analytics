@@ -1,0 +1,4 @@
+customer_group,customers,rfm_net_revenue
+1 grid population,4247,7974511.14
+2 Lapsed (no purchase in the RFM window),1589,0.0
+3 zero or negative net revenue in the RFM window,3,-1694.5

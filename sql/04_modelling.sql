@@ -161,6 +161,55 @@ SELECT customer_id,
 FROM numbered
 GROUP BY customer_id;
 
+-- @step 7: value-risk grid
+-- =============================================================================
+-- 7. One row per customer in the grid population (Value-risk grid population,
+--    axes and cut-offs rules): a purchase in the RFM window and net customer
+--    revenue above zero in it.
+--    risk            : 1 - P(alive) at the reference date (full-period MBG/NBD)
+--    high_risk       : P(alive) below 0.5
+--    high_value      : the top 20% by net customer revenue in the RFM window,
+--                      ranked with Customer ID as the tie-break; the first
+--                      CEIL(customers * 20 / 100), computed in whole numbers
+--    revenue_at_risk : (1 - P(alive)) x net customer revenue in the RFM window
+--                      (Revenue at risk rule)
+--    Reads customer_model_scores, written by the notebook in group 2.
+-- =============================================================================
+CREATE OR REPLACE TABLE value_risk_grid AS
+WITH population AS (
+    SELECT m.customer_id, m.segment, m.rfm_net_revenue, s.p_alive
+    FROM model_full m
+    JOIN customer_model_scores s USING (customer_id)
+    WHERE m.in_grid_population
+),
+ranked AS (
+    SELECT *,
+           ROW_NUMBER() OVER (ORDER BY rfm_net_revenue DESC, customer_id) AS value_rank,
+           COUNT(*) OVER ()                                               AS customers
+    FROM population
+)
+SELECT customer_id, segment, rfm_net_revenue, p_alive,
+       1 - p_alive                                          AS risk,
+       p_alive < 0.5                                        AS high_risk,
+       value_rank <= (customers * 20 + 99) // 100           AS high_value,
+       (1 - p_alive) * rfm_net_revenue                      AS revenue_at_risk
+FROM ranked;
+
+-- @step 8: who is in and out of the grid
+-- =============================================================================
+-- 8. Every customer accounted for: the grid population, Lapsed customers (no
+--    purchase in the RFM window, a separate group) and customers with zero or
+--    negative net revenue in the window (counted and left out).
+-- =============================================================================
+SELECT CASE WHEN segment = 'Lapsed'      THEN '2 Lapsed (no purchase in the RFM window)'
+            WHEN in_grid_population      THEN '1 grid population'
+            ELSE                              '3 zero or negative net revenue in the RFM window' END AS customer_group,
+       COUNT(*)                                             AS customers,
+       ROUND(SUM(rfm_net_revenue), 2)                       AS rfm_net_revenue
+FROM model_full
+GROUP BY 1
+ORDER BY 1;
+
 -- =============================================================================
 -- Related Documentation
 -- =============================================================================

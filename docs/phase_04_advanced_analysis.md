@@ -32,6 +32,8 @@ This document records the analyses run in Phase 4 and their results: the purchas
 | 4.3 Step 8: Gamma-Gamma check | Pearson's r (Spearman's r alongside) between repeat purchases and average repeat order value, calibration period (`sql/04_modelling.sql` step 6) | Gamma-Gamma check rule. Repeat counts reconciled with the purchase model's frequency in both periods |
 | 4.3 Step 9: expected order value | Gamma-Gamma on the 4,172 full-period repeat customers; one-time buyers at the population mean | MAP with flat priors, seed 42; hand check of the expected-spend formula |
 | 4.3 Step 10: customer value | Expected purchases over 26 weeks × expected order value, by customer type and RFM segment | Customer value horizon rule; not discounted |
+| 4.5 Step 11: grid population | Every customer placed in the grid population, Lapsed or zero/negative net revenue (`sql/04_modelling.sql` steps 7 and 8) | Value-risk grid population rule. Reconciled: 4,247 grid customers as in group 2; revenue adds back to the Phase 2 RFM-window total |
+| 4.5 Step 12: revenue at risk | (1 − P(alive)) × net customer revenue in the RFM window, in total, by grid cell and by RFM segment | Value-risk grid axes and cut-offs, Revenue at risk rules; cells and segments add back to the total |
 
 ---
 
@@ -46,6 +48,17 @@ MBG/NBD passes the pass mark on the holdout, so its P(alive) and expected purcha
 # Results
 
 <!-- One subsection per question, primary first. Effect sizes with confidence intervals before p-values; practical significance against the threshold set in advance; corrected and exploratory comparisons kept apart. -->
+
+## How much revenue sits with customers of high value and high risk?
+
+Sources: `outputs/grid_population_accounting.csv`, `revenue_at_risk_total.csv`, `revenue_at_risk_by_cell.csv`, `revenue_at_risk_by_segment.csv`. Revenue at risk is predicted, from P(alive), and is an upper bound: it assumes all of a gone customer's recent revenue is lost and none is recovered (A-009).
+
+- **Grid population.** 4,247 customers bought in the RFM window with net customer revenue above zero, worth £7,974,511.14 in that window. The 1,589 Lapsed customers are a separate group, and 3 customers with net revenue of zero or below (−£1,694.50 together) are left out.
+- **Revenue at risk.** £242,647.85, 3.04% of the grid population's net revenue in the RFM window.
+- **High value.** The top 20% (850 customers) hold 73.53% of the grid's revenue.
+- **High risk is rare.** 37 grid customers have P(alive) below 0.5. The high-value, high-risk cell holds 9 of them, with £29,285.35 of revenue of which £24,353.20 is at risk (10.04% of the total); the other-value, high-risk cell holds 28. Both cells are below 100 customers, so they are flagged and not compared.
+- **Most of the risk sits with customers the cut-off calls lower risk.** The two lower-risk cells carry 86.33% of revenue at risk: £98,834.53 from the 841 high-value customers (1.69% of their revenue) and £110,649.22 from the 3,369 others (5.27% of theirs). Revenue at risk weights every customer by 1 − P(alive), so a small risk on a large account adds up.
+- **By RFM segment.** Hibernating holds the most revenue at risk (£76,330.64, 31.46%), then At risk (high value) (£67,808.32, 27.95%) and Champions (£51,237.13, 21.12%). As a share of each segment's own revenue, At risk (high value) is highest (13.95%) and Champions lowest (0.95%); Champions appear high in the ranking because they hold 67.55% of the grid's revenue.
 
 ## Does the purchase model predict purchases it has not seen?
 
@@ -125,6 +138,12 @@ Sources: `outputs/gamma_gamma_check.csv`, `model_parameters_gamma_gamma.csv`, `g
 - **Alternatives considered:** the library's default priors are Weibull distributions with scale 1 or 10. On simulated data with known parameters, in days and pounds, they pulled the MAP estimates away from the true values (MBG/NBD: $\alpha$ 78 against a true 120; Gamma-Gamma: $v$ 189 against a true 1,500), while flat priors recovered them closely ($\alpha$ 108; $v$ 1,995). Custom priors scaled to this data would need scales chosen for each parameter, with a risk of fitting them to the data.
 - **How to read the result:** the parameters are the same kind of estimates as the `lifetimes` library and the published BG/NBD method give; they carry no interval.
 
+### Repeatable model runs
+
+- **Decision:** the maths libraries run on one thread (`OMP_NUM_THREADS`, `VECLIB_MAXIMUM_THREADS`, `OPENBLAS_NUM_THREADS` and `MKL_NUM_THREADS` set to 1 before numpy loads), and every table written to `outputs/` is rounded: money to the penny, other decimals to 6 places.
+- **Alternatives considered:** rounding alone would hide most of the variation but leave its cause, and a total in millions of pounds could still change in the pence; leaving it would rewrite output files on every run.
+- **How to read the result:** on the author's Mac, the full-period MBG/NBD fit changed in its 9th to 10th significant digit between two runs (for example $\alpha$ = 68.27827225 and 68.27827219), most likely because the Accelerate maths library adds large sums in a different order across threads. No quoted figure changed. With one thread, two consecutive runs wrote identical output files.
+
 ### Model inputs and observation dates
 
 - **Decision:** frequency = repeat purchases, recency = days from first to last purchase, T = days from first purchase to the observation date, all in purchases (customer-days). The observation date is the day after a period's last date: 10 June 2011 for the calibration fit, 10 December 2011 (the reference date) for the full-period refit. The holdout is 183 days.
@@ -146,6 +165,9 @@ Sources: `outputs/gamma_gamma_check.csv`, `model_parameters_gamma_gamma.csv`, `g
 | This document's group 2 sections | Wrote the Work Done rows, the P(alive) Results subsection and the A-006 robustness row from the saved outputs | Every figure traced to an output file; reviewed by the author in `git diff` |
 | `sql/04_modelling.sql` step 6 and the group 3 notebook cells | Wrote the order values, the Gamma-Gamma check, fit, fallback and hand check, and customer value; checked the spend formulas against the installed library on simulated data | The author ran the notebook from a restarted kernel; the reconciliation and hand-check assertions passed |
 | This document's group 3 sections | Wrote the Work Done rows, the customer value Results subsection and the hand-check robustness row from the saved outputs | Every figure traced to an output file; reviewed by the author in `git diff` |
+| Reproducibility fix | Found that the full-period fit changed in its 9th to 10th digit between runs on the author's Mac, proposed one-thread maths and rounded outputs, and tested two consecutive runs in the cloud | The author ran the notebook twice and compared the outputs before committing |
+| `sql/04_modelling.sql` steps 7 and 8 and the group 4 notebook cells | Wrote the grid, the accounting and the revenue-at-risk tables; ran them on a small made-up table before the author ran them | The author ran the notebook from a restarted kernel; the population, revenue and total-reconciliation checks passed |
+| This document's group 4 sections | Wrote the Work Done rows and the revenue-at-risk Results subsection from the saved outputs | Every figure traced to an output file; reviewed by the author in `git diff` |
 
 ---
 
