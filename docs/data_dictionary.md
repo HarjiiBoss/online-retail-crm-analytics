@@ -13,7 +13,7 @@ Reference for every column in the project tables. Updated whenever a variable is
 | Version | SHA-256 `bcbe73b35f5b7babf197fb0cb983a11f5d9ff929078d4aa53d171b1f2df2e980` |
 | Extraction Date | 29 October 2026 (download) |
 | Currency / Units | Pounds sterling according to the documentation (A-002); quantities in units |
-| Last Updated | 2026-12-04 |
+| Last Updated | 2026-12-05 |
 
 ---
 
@@ -26,6 +26,15 @@ Three tables in `data/processed/online_retail.duckdb`, built by `notebooks/01_da
 - `customers`: one row per customer with at least one valid purchase, 5,839 rows.
 
 A supporting table, `reversed_pair_lines`, lists the two lines of each reversed pair.
+
+Phase 2 tables, built by `notebooks/03_business_analysis.ipynb` with `sql/02_business_analysis.sql` (they hold Customer IDs and stay in the database):
+
+- `analysis_dates`: one row; first and last invoice dates, the reference date (10 December 2011) and the RFM window start (10 December 2010).
+- `purchase_days`: one row per purchase (customer-day with a valid product line) and its gross value, 32,717 rows.
+- `cancellation_days`: counted cancellations per customer-day, negative values.
+- `time_windows`: the full period and the RFM window, each with a start date and an exclusive end date.
+- `customer_window_revenue`: one row per customer and window for customers with a purchase in the window: purchases, gross revenue, cancelled value and net revenue.
+- `window_orphan_cancellations`: per window, cancellations by customers with no purchase in that window.
 
 ---
 
@@ -125,3 +134,4 @@ None.
 | Date | Change | Reason |
 |------|--------|--------|
 | 2026-12-04 | Dictionary created for `clean_lines` and `customers` | Phase 1 clean layer |
+| 2026-12-05 | Phase 2 tables added to Dataset Summary | KPI baseline and concentration (Phase 2, group 1) |

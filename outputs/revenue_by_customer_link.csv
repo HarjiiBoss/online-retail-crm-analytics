@@ -1,0 +1,7 @@
+line_group,customer,lines,revenue,share_of_group_lines,share_of_group_revenue
+1 valid product line,no Customer ID,226761,2575278.9,0.2273671608508283,0.13485212847336475
+1 valid product line,with Customer ID,770573,16521778.96,0.7726328391491717,0.8651478715266353
+2 counted cancellation,no Customer ID,328,-6472.54,0.027581567440296,0.03815033692035644
+2 counted cancellation,with Customer ID,11564,-163186.25,0.972418432559704,0.9618496630796435
+3 not a product,no Customer ID,2160,-3263.95,0.37234959489743147,0.04541756342449778
+3 not a product,with Customer ID,3641,-68601.42,0.6276504051025685,0.9545824365755022

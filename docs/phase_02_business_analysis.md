@@ -1,8 +1,6 @@
 # Phase 2 — Business Analysis
 
-This document records what was done and found during Phase 2. The business question, metrics and analysis rules are in [PROJECT_INFO.md](../PROJECT_INFO.md). All results here are descriptive: they record what the data shows and do not test whether differences are larger than chance would produce, which is Phase 4.
-
-<!-- Replace the paragraph above with two or three sentences: what this phase set out to describe, and anything that shapes how its results should be read. Metrics are defined once, in PROJECT_INFO.md; do not copy them here. -->
+This document records what was done and found during Phase 2: the KPI baseline, revenue concentration, RFM segments, cohort retention and inactivity, under the Analysis Rules in [PROJECT_INFO.md](../PROJECT_INFO.md). All results are descriptive: rates carry a 95% Wilson interval and no significance test is run. Customer metrics use lines with a Customer ID; lines without one are reported as business totals.
 
 ---
 
@@ -24,7 +22,12 @@ This document records what was done and found during Phase 2. The business quest
 
 | Step | Query | Notebook | Purpose |
 |------|-------|----------|---------|
-| | | | |
+| 1. Analysis dates and purchase days | `sql/02_business_analysis.sql` step 1 | `03_business_analysis.ipynb` | Reference date and RFM window from the data; one row per purchase (customer-day). Purchase rows (32,717) and their value match the Phase 1 customer table |
+| 2. KPI baseline by window | Steps 2 and 3 | `03_business_analysis.ipynb` | Customers, purchases, repeat customer rate, net customer revenue and revenue per customer for the full period and the RFM window. The full-period row matches the customer table on customers, purchases and net revenue |
+| 3. KPI baseline by month | Step 4 | `03_business_analysis.ipynb` | Active, new and returning customers, revenue and average purchase value per month. Monthly purchases add up to the total, and each customer is new in exactly one month |
+| 4. Revenue concentration | Steps 5 and 6 | `03_business_analysis.ipynb` | Share of net customer revenue held by the top 1%, 10% and 20% of customers; a 100-point concentration curve |
+| 5. Revenue with and without a Customer ID | Step 7 | `03_business_analysis.ipynb` | Business totals outside the customer metrics. Valid line counts match the Phase 1 line roles |
+| 6. Customers by country | Step 8 | `03_business_analysis.ipynb` | Customers and net customer revenue by country, flagged below 100 customers |
 
 ---
 
@@ -32,7 +35,18 @@ This document records what was done and found during Phase 2. The business quest
 
 <!-- One subsection per business question from PROJECT_INFO.md. Each finding gives the figure with its numerator and denominator, read from an output (Figures in Text). Describe, do not explain causes: "lower than", not "because". Segment, trend and unexpected observations go under the question they bear on. -->
 
-## [Question]
+## How is revenue spread across customers, and how concentrated is it?
+
+Sources: `outputs/kpi_by_window.csv`, `kpi_by_month.csv`, `revenue_concentration.csv`, `revenue_concentration_curve.csv`, `revenue_by_customer_link.csv`, `country_summary.csv`.
+
+- **Baseline.** Over the full period (1 December 2009 to 9 December 2011), 5,839 customers made 32,717 purchases worth £16,359,998.82 in net customer revenue, £2,801.85 per customer. In the RFM window (10 December 2010 to 9 December 2011), 4,250 customers made 15,948 purchases worth £7,972,816.64, £1,875.96 per customer.
+- **Repeat customers.** 4,172 of 5,839 customers bought on two or more days over the full period, a repeat customer rate of 71.45% (95% interval 70.28% to 72.59%). In the RFM window the rate is 63.22% (2,687 of 4,250; 61.76% to 64.66%). The windows differ in length, so the two rates are not a trend.
+- **Concentration.** The top 1% of customers (59 of 5,839) hold 31.22% of full-period net customer revenue, the top 10% (584) hold 63.21% and the top 20% (1,168) hold 76.74%. In the RFM window the shares are 30.17%, 59.89% and 73.55%.
+- **Monthly pattern.** Customer product revenue was highest in November in both years: £1,141,033.54 in November 2010 (1,602 active customers) and £1,123,674.89 in November 2011 (1,657). The lowest full months were February 2011 (£439,447.15) and April 2011 (£448,641.83). Average purchase value stayed between £426.87 (April 2011) and £602.49 (January 2010). December 2011 is partial and left out of the trend.
+- **New customers.** Every December 2009 customer counts as new because the data starts that month (Cohort rule warm-up). From March 2010 to November 2011, new customers per month ranged from 73 (January 2011) to 441 (March 2010).
+- **Revenue without a Customer ID.** Valid product lines without a Customer ID are 22.74% of valid product lines (226,761 of 997,334) and 13.49% of their revenue (£2,575,278.90 of £19,097,057.86). This revenue is outside every customer metric.
+- **Other business totals.** Non-product lines (postage, fees, adjustments and similar) net to −£71,865.37 over the full period, and several months are negative. Cancellations by customers with no purchase in the window are left out of net customer revenue: 23 customers and −£1,406.13 over the full period.
+- **Country.** The United Kingdom holds 5,326 customers (91.21%) and 83.51% of net customer revenue; Germany (107 customers, 2.29% of revenue) is the only other country with at least 100 customers. The other 39 countries are below the minimum reporting size and are not compared.
 
 ---
 
@@ -66,7 +80,9 @@ This document records what was done and found during Phase 2. The business quest
 
 <!-- Limits on how the Phase 2 results can be read: data coverage, quality issues carried from Phase 1, measurement, and anything the descriptive comparisons do not account for. -->
 
--
+- 13.49% of valid product revenue has no Customer ID and is outside every customer metric, so customer totals understate business revenue.
+- The data starts on 1 December 2009, so customers who bought before then appear as new in the first months; repeat rates and customer counts for those months cannot show earlier history.
+- Revenue is sales value, not margin; non-product lines and cancellations by customers with no purchase in the window are reported but not assigned to customers.
 
 ---
 
@@ -83,11 +99,29 @@ This document records what was done and found during Phase 2. The business quest
 
 <!-- The reasoning behind this phase's choices, written for a reviewer such as a hiring manager or a client's analyst (Playbook Part V → Reasoning in the Project Files). One block per method, rule or definition; state each point once, plainly. This is a decision record, not a tutorial: background on how a method works belongs in analyst-knowledge-base. Delete the example block if the phase used none. -->
 
-### [Method, rule or definition]
+### Windows and denominators for the KPI baseline
 
-- **Decision:** what was used, with its settings
-- **Alternatives considered:** and why they were not used
-- **How to read the result:** what the output means for the business question, and its limits
+- **Decision:** customer KPIs are reported for two windows, the full period and the RFM window (the 365 days ending on the last invoice date). A customer counts in a window when they have at least one purchase in it; that count is the denominator of Repeat customer rate and Revenue per customer. Net customer revenue in a window subtracts counted cancellations dated in the same window. Cancellations by customers with no purchase in the window are reported in their own columns.
+- **Alternatives considered:** one window only hides either the long history or the current year; dividing by every customer in the data would let customers with no purchase in the window lower the rates.
+- **How to read the result:** the two windows have different lengths, so their rates are not a trend over time. The RFM window is the population later used for RFM scores, the grid and clustering.
+
+### Wilson interval for rates
+
+- **Decision:** every rate is reported with a 95% Wilson score interval (Analysis Rules → Statistical tests), computed in the notebook from the numerator and denominator.
+- **Alternatives considered:** the normal approximation can fall outside 0 to 100% and is too narrow for small groups or rates near the ends; an exact (Clopper-Pearson) interval is wider than needed.
+- **How to read the result:** the interval shows how far the rate could move from chance alone at that group size. It is not a significance test.
+
+### Revenue concentration
+
+- **Decision:** customers are ranked by net customer revenue in the window, ties broken by Customer ID; the top x% is the first CEIL(customers × x ÷ 100) of them, computed in whole numbers. The total includes customers with zero or negative net revenue. A 100-point curve gives the cumulative share of revenue against the cumulative share of customers.
+- **Alternatives considered:** a Gini coefficient compresses the curve into one number that a CRM manager cannot act on; shares of named groups (top 1%, 10%, 20%) say directly how many customers hold how much.
+- **How to read the result:** the shares describe how revenue is spread; they do not say whether the top customers are still active, which is the inactivity and P(alive) work.
+
+### Monthly KPI baseline
+
+- **Decision:** one row per calendar month with active customers (counted distinctly within the month), new customers (first purchase in the month), purchases, customer product revenue and average purchase value (customer product revenue ÷ purchases). Lines without a Customer ID and non-product lines are shown as separate business totals. December 2011 is flagged partial and left out of trend charts (Partial months rule).
+- **Alternatives considered:** weekly rows are too noisy at about 1,000 purchases a month; counting active customers across months would count the same customer many times.
+- **How to read the result:** the months describe when buying happened; they do not show why. A November peak in both years is carried to Phase 3 as a risk to the purchase model's steady-rate assumption (A-007).
 
 ---
 
@@ -97,7 +131,8 @@ This document records what was done and found during Phase 2. The business quest
 
 | Part | What the AI tool did | How it was checked |
 |------|----------------------|--------------------|
-| | | |
+| `sql/02_business_analysis.sql` steps 1 to 8 and `notebooks/03_business_analysis.ipynb`, group 1 | Wrote the SQL and the notebook cells; ran them on a small made-up table before the author ran them | The author ran the notebook from a restarted kernel; the plausibility checks against the Phase 1 customer table and line roles passed; figures are quoted from the saved outputs |
+| This document's group 1 sections | Wrote Work Done, the first Findings subsection, Limitations and Methods Explained from the saved outputs and charts | Every figure traced to an output file; reviewed by the author in `git diff` |
 
 ---
 
