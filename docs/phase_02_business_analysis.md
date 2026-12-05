@@ -10,8 +10,8 @@ This document records what was done and found during Phase 2. The business quest
 
 | Field | Value |
 |--------|-------|
-| Status | Not Started |
-| Started | |
+| Status | In Progress |
+| Started | 2026-12-05 |
 | Completed | |
 | Owner | Taofeek Salami |
 | Branch | `phase-2-business-analysis` |
