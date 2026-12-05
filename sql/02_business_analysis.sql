@@ -23,8 +23,8 @@ Notes
 - Reads clean_lines and customers, built in Phase 1 by sql/01_data_preparation.sql.
 - Every rule cited below is in PROJECT_INFO.md -> Analysis Rules.
 - The script runs in steps, separated by "-- @step" lines, so the notebook can
-  check each result before the next step. Steps for cohorts and inactivity
-  are added as each group of Phase 2 is agreed.
+  check each result before the next step. Steps for inactivity are added
+  when that group of Phase 2 is agreed.
 - Tables created here hold Customer IDs and stay in the database; only
   aggregates are written to outputs/.
 
@@ -400,6 +400,73 @@ FROM customer_rfm
 WHERE r_score IS NOT NULL
 GROUP BY ALL
 ORDER BY r_score DESC, fm_score;
+
+-- @step 14: cohort cells
+-- =============================================================================
+-- 14. Month-N retention cells (Cohort, Month-N retention, Partial months rules).
+--     cohort          : calendar month of first purchase ('YYYY-MM'); customers
+--                       whose first purchase is from December 2009 to February
+--                       2010 form one 'Warm-up' group (customers active at data
+--                       start), with N counted from each customer's own first month
+--     months_since    : N, calendar months from the cohort month to the month
+--                       of a purchase
+--     months_observed : the largest N every member of the cohort has reached by
+--                       the last full month; larger N are not created, so those
+--                       cells are blank rather than 0%
+--     active_customers: cohort customers with a purchase in month N
+--     Purchases in a partial month (December 2011) are left out, and customers
+--     whose first purchase is in that month have no cells.
+-- =============================================================================
+CREATE OR REPLACE TABLE cohort_cells AS
+WITH bounds AS (
+    SELECT CAST(CASE WHEN last_day(last_date) = last_date THEN date_trunc('month', last_date)
+                     ELSE date_trunc('month', last_date) - INTERVAL 1 MONTH END AS DATE) AS last_full_month
+    FROM analysis_dates
+),
+members AS (
+    SELECT customer_id,
+           CAST(date_trunc('month', first_purchase) AS DATE)          AS cohort_month,
+           warm_up,
+           CASE WHEN warm_up THEN 'Warm-up'
+                ELSE strftime(first_purchase, '%Y-%m') END            AS cohort
+    FROM customers
+),
+cohorts AS (
+    SELECT cohort,
+           bool_or(warm_up)                                           AS warm_up,
+           MIN(cohort_month)                                          AS first_cohort_month,
+           COUNT(*)                                                   AS cohort_size,
+           date_diff('month', MAX(cohort_month), (SELECT last_full_month FROM bounds)) AS months_observed
+    FROM members
+    GROUP BY cohort
+),
+activity AS (
+    SELECT DISTINCT m.cohort, p.customer_id,
+           date_diff('month', m.cohort_month, CAST(date_trunc('month', p.invoice_date) AS DATE)) AS months_since
+    FROM purchase_days p
+    JOIN members m USING (customer_id)
+    WHERE p.invoice_date < (SELECT last_full_month FROM bounds) + INTERVAL 1 MONTH
+),
+cells AS (
+    SELECT c.*, n.months_since
+    FROM cohorts c
+    CROSS JOIN range(0, 25) n(months_since)
+    WHERE n.months_since <= c.months_observed
+)
+SELECT c.cohort, c.warm_up, c.first_cohort_month, c.cohort_size, c.months_observed, c.months_since,
+       COUNT(a.customer_id)                                           AS active_customers
+FROM cells c
+LEFT JOIN activity a ON a.cohort = c.cohort AND a.months_since = c.months_since
+GROUP BY ALL;
+
+-- @step 15: cohort table
+-- =============================================================================
+-- 15. The cohort cells in display order; rates, Wilson intervals and the
+--     minimum-size flag are added in the notebook.
+-- =============================================================================
+SELECT *
+FROM cohort_cells
+ORDER BY first_cohort_month, months_since;
 
 -- =============================================================================
 -- Related Documentation

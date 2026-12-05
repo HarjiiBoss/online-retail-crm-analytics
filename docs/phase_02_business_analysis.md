@@ -31,6 +31,8 @@ This document records what was done and found during Phase 2: the KPI baseline, 
 | 7. RFM cut-offs | Step 9 | `03_business_analysis.ipynb` | Recency, frequency and monetary value for the 4,250 customers with a purchase in the RFM window; quintile cut-offs for R and M. The scored count matches the RFM window in step 2 |
 | 8. RFM scores and segments | Steps 10 and 11 | `03_business_analysis.ipynb` | R, F, M, FM and a segment for every customer; customers and revenue per segment. Segments add up to 5,839 customers and their revenue to both window totals |
 | 9. Customers per score and the R × FM grid | Steps 12 and 13 | `03_business_analysis.ipynb` | Score sizes and the grid the segment map is drawn on. No recency or monetary value is split across two scores |
+| 10. Cohort retention table | Steps 14 and 15 | `03_business_analysis.ipynb` | Month-N retention with a Wilson interval for every cohort cell; unreached cells blank. Month 0 equals cohort size in every cohort, and the cohorts plus the 27 customers first seen in December 2011 add up to 5,839 |
+| 11. Retention across comparable cohorts | Notebook only | `03_business_analysis.ipynb` | Lowest, median and highest retention at months 1, 2, 3, 6, 9, 12 and 18 across cohorts outside the warm-up with at least 100 customers |
 
 ---
 
@@ -73,6 +75,17 @@ Sources: `outputs/rfm_cutoffs.csv`, `rfm_segments.csv`, `rfm_score_counts.csv`, 
 - **Hibernating and Lapsed** together are 3,065 customers (52.49%). Hibernating customers hold 8.65% of RFM-window revenue. Lapsed customers bought nothing in the RFM window; over the full period they account for £1,182,669.45 (7.23%), and 3 of them are largest customers.
 - Every segment has at least 100 customers; the smallest is Recent, low value (132).
 - Segments are built from recency, frequency and monetary value, so differences between them on those measures are true by construction and are not findings.
+
+## Of the customers who first bought in each month, what share bought again in each later month?
+
+Sources: `outputs/cohort_retention.csv`, `cohort_retention_matrix.csv`, `cohort_retention_summary.csv`. Month N is the Nth calendar month after the cohort month; month 0 is always 100%. Cells a cohort has not reached are blank, and December 2011 is left out as a partial month.
+
+- **Cohorts.** 22 groups hold 5,812 customers: the warm-up (1,691 customers whose first purchase is from December 2009 to February 2010) and 21 monthly cohorts from March 2010 to November 2011. The 27 customers first seen in December 2011 have no cells. Two cohorts are below 100 customers and are not compared: December 2010 (77) and January 2011 (73).
+- **Reading a row.** Of the 441 customers who first bought in March 2010, 18.82% bought again in April 2010 (month 1; 95% interval 15.45% to 22.73%), 19.95% in March 2011 (month 12; 16.49% to 23.94%) and 20.86% in November 2011 (month 20; 17.33% to 24.90%).
+- **Reading a column.** In month 1, retention across the 18 comparable cohorts that reached it ranged from 15.42% to 31.67%, with a median of 20.27%. The highest was the October 2011 cohort (70 of 221; 25.90% to 38.08%).
+- **Across months.** The median across comparable cohorts was 20.27% in month 1, 19.46% in month 3, 15.87% in month 6, 11.06% in month 9 and 15.42% in month 12. Fewer cohorts reach the later months (13 at month 6, 9 at month 12, 3 at month 18), so later medians rest on fewer, older cohorts.
+- **Calendar months.** Within a row, cells that fall in September to November are often higher than cells in the months after. The May 2010 cohort is at 25.69% in October 2010 (month 5) and 5.93% in January 2011 (month 8). This matches the November peak in the KPI baseline and is carried to Phase 3 with A-007.
+- **Warm-up.** The warm-up group's rates are higher than the comparable cohorts' median at every month shown, for example 29.45% against 15.42% at month 12. The warm-up includes customers who may have bought before the data starts, so it is described but not compared with the monthly cohorts.
 
 ---
 
@@ -149,6 +162,12 @@ Sources: `outputs/rfm_cutoffs.csv`, `rfm_segments.csv`, `rfm_score_counts.csv`, 
 - **Alternatives considered:** `NTILE(5)` gives equal-sized groups but splits customers with equal values across scores; quintiles for F would put most one-purchase customers into several scores because a third of customers share the value 1. Naming segments after seeing their sizes would let the results shape the segments.
 - **How to read the result:** segments describe current buying behaviour and carry a planned CRM action; they do not measure how likely a customer is to return, which is P(alive) in Phase 4. Comparisons between segments on R, F or M restate how the segments were built.
 
+### Cohort retention
+
+- **Decision:** a customer's cohort is the calendar month of their first purchase; customers first seen from December 2009 to February 2010 form one warm-up group, with N counted from each customer's own first month. Month-N retention = cohort customers with a purchase in month N ÷ cohort size, each with a 95% Wilson interval. A cell exists only for an N every member of the cohort has reached by the last full month (November 2011); the warm-up group is shown to month 21. December 2011 is left out. Cohorts under 100 customers are shown and flagged.
+- **Alternatives considered:** a rolling 30-day definition of a month would mix calendar months and break the link to the monthly KPIs; counting unreached cells as 0% would show customers as gone when they were never observed; keeping December 2009 as an ordinary cohort would count every earlier customer as new.
+- **How to read the result:** a row follows one cohort over time; a column compares cohorts at the same age. Rates count any purchase in the month, not continuous activity, so a customer can be absent in month 2 and back in month 3.
+
 ### Monthly KPI baseline
 
 - **Decision:** one row per calendar month with active customers (counted distinctly within the month), new customers (first purchase in the month), purchases, customer product revenue and average purchase value (customer product revenue ÷ purchases). Lines without a Customer ID and non-product lines are shown as separate business totals. December 2011 is flagged partial and left out of trend charts (Partial months rule).
@@ -167,6 +186,8 @@ Sources: `outputs/rfm_cutoffs.csv`, `rfm_segments.csv`, `rfm_score_counts.csv`, 
 | This document's group 1 sections | Wrote Work Done, the first Findings subsection, Limitations and Methods Explained from the saved outputs and charts | Every figure traced to an output file; reviewed by the author in `git diff` |
 | `sql/02_business_analysis.sql` steps 9 to 13 and the group 2 notebook cells | Wrote the RFM SQL and cells; ran them on a small made-up table before the author ran them | The author ran the notebook from a restarted kernel; the checks on totals, segment counts and tie handling passed |
 | This document's group 2 sections | Wrote Work Done rows 7 to 9, the RFM Findings subsection and its Methods Explained block | Every figure traced to an output file; reviewed by the author in `git diff` |
+| `sql/02_business_analysis.sql` steps 14 and 15 and the group 3 notebook cells | Wrote the cohort SQL and cells, then replaced a `fillna("")` call that raised a pandas warning; ran them on a small made-up table before the author ran them | The author ran the notebook from a restarted kernel with no warnings; the month-0 and customer-total checks passed |
+| This document's group 3 sections | Wrote Work Done rows 10 and 11, the cohort Findings subsection and its Methods Explained block | Every figure traced to an output file; reviewed by the author in `git diff` |
 
 ---
 
