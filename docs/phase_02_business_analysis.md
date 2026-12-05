@@ -28,6 +28,9 @@ This document records what was done and found during Phase 2: the KPI baseline, 
 | 4. Revenue concentration | Steps 5 and 6 | `03_business_analysis.ipynb` | Share of net customer revenue held by the top 1%, 10% and 20% of customers; a 100-point concentration curve |
 | 5. Revenue with and without a Customer ID | Step 7 | `03_business_analysis.ipynb` | Business totals outside the customer metrics. Valid line counts match the Phase 1 line roles |
 | 6. Customers by country | Step 8 | `03_business_analysis.ipynb` | Customers and net customer revenue by country, flagged below 100 customers |
+| 7. RFM cut-offs | Step 9 | `03_business_analysis.ipynb` | Recency, frequency and monetary value for the 4,250 customers with a purchase in the RFM window; quintile cut-offs for R and M. The scored count matches the RFM window in step 2 |
+| 8. RFM scores and segments | Steps 10 and 11 | `03_business_analysis.ipynb` | R, F, M, FM and a segment for every customer; customers and revenue per segment. Segments add up to 5,839 customers and their revenue to both window totals |
+| 9. Customers per score and the R × FM grid | Steps 12 and 13 | `03_business_analysis.ipynb` | Score sizes and the grid the segment map is drawn on. No recency or monetary value is split across two scores |
 
 ---
 
@@ -47,6 +50,29 @@ Sources: `outputs/kpi_by_window.csv`, `kpi_by_month.csv`, `revenue_concentration
 - **Revenue without a Customer ID.** Valid product lines without a Customer ID are 22.74% of valid product lines (226,761 of 997,334) and 13.49% of their revenue (£2,575,278.90 of £19,097,057.86). This revenue is outside every customer metric.
 - **Other business totals.** Non-product lines (postage, fees, adjustments and similar) net to −£71,865.37 over the full period, and several months are negative. Cancellations by customers with no purchase in the window are left out of net customer revenue: 23 customers and −£1,406.13 over the full period.
 - **Country.** The United Kingdom holds 5,326 customers (91.21%) and 83.51% of net customer revenue; Germany (107 customers, 2.29% of revenue) is the only other country with at least 100 customers. The other 39 countries are below the minimum reporting size and are not compared.
+
+## Which RFM segments do customers fall into, and what share of customers and revenue does each hold?
+
+Sources: `outputs/rfm_cutoffs.csv`, `rfm_segments.csv`, `rfm_score_counts.csv`, `rfm_grid.csv`. Customer shares are of all 5,839 customers; revenue shares are of net customer revenue in the RFM window (£7,972,816.64) unless stated.
+
+| Segment | Customers | Share of customers | Net revenue, RFM window | Share of RFM window revenue | Median recency (days) |
+|---------|----------:|-------------------:|------------------------:|----------------------------:|----------------------:|
+| Champions | 993 | 17.01% | £5,386,710.49 | 67.56% | 11 |
+| Loyal | 285 | 4.88% | £764,460.91 | 9.59% | 46 |
+| Potential loyalists | 582 | 9.97% | £348,630.09 | 4.37% | 17 |
+| Recent, low value | 132 | 2.26% | £19,076.12 | 0.24% | 19.5 |
+| Need attention | 558 | 9.56% | £278,144.89 | 3.49% | 51 |
+| At risk (high value) | 224 | 3.84% | £486,098.26 | 6.10% | 101 |
+| Hibernating | 1,476 | 25.28% | £689,695.88 | 8.65% | 186 |
+| Lapsed | 1,589 | 27.21% | £0.00 | 0.00% | 468 |
+
+- **Cut-offs.** Recency cut-offs are 13, 32, 69.8 and 171 days; monetary cut-offs are £236.16, £463.63, £893.55 and £1,957.73 of net revenue in the RFM window. R and M groups hold 843 to 862 customers each.
+- **Frequency is skewed.** 1,563 of the 4,250 scored customers (36.78%) made one purchase in the RFM window and 303 (7.13%) made ten or more, so F groups are unequal by design (fixed bands).
+- **Champions** are 993 customers (17.01%) holding 67.56% of RFM-window revenue, and 51 of the 59 largest customers flagged in Phase 1.
+- **At risk (high value)** are 224 customers (3.84%) with 6.10% of RFM-window revenue (£486,098.26) and a median of 101 days since their last purchase; they are the segment whose map action is a personal win-back contact.
+- **Hibernating and Lapsed** together are 3,065 customers (52.49%). Hibernating customers hold 8.65% of RFM-window revenue. Lapsed customers bought nothing in the RFM window; over the full period they account for £1,182,669.45 (7.23%), and 3 of them are largest customers.
+- Every segment has at least 100 customers; the smallest is Recent, low value (132).
+- Segments are built from recency, frequency and monetary value, so differences between them on those measures are true by construction and are not findings.
 
 ---
 
@@ -117,6 +143,12 @@ Sources: `outputs/kpi_by_window.csv`, `kpi_by_month.csv`, `revenue_concentration
 - **Alternatives considered:** a Gini coefficient compresses the curve into one number that a CRM manager cannot act on; shares of named groups (top 1%, 10%, 20%) say directly how many customers hold how much.
 - **How to read the result:** the shares describe how revenue is spread; they do not say whether the top customers are still active, which is the inactivity and P(alive) work.
 
+### RFM scoring and segment map
+
+- **Decision:** customers with a purchase in the RFM window are scored. R and M get 1 to 5 by comparing each value with quintile cut-offs computed with `QUANTILE_CONT` (5 = most recent, highest net revenue); a value equal to a cut-off takes the higher R score and the lower M score. F uses fixed bands of purchases in the window (1, 2, 3–4, 5–9, 10+). FM = (F + M) ÷ 2 rounded with halves up. Segments come from the R × FM map fixed in Analysis Rules before scoring; customers with no purchase in the window are Lapsed.
+- **Alternatives considered:** `NTILE(5)` gives equal-sized groups but splits customers with equal values across scores; quintiles for F would put most one-purchase customers into several scores because a third of customers share the value 1. Naming segments after seeing their sizes would let the results shape the segments.
+- **How to read the result:** segments describe current buying behaviour and carry a planned CRM action; they do not measure how likely a customer is to return, which is P(alive) in Phase 4. Comparisons between segments on R, F or M restate how the segments were built.
+
 ### Monthly KPI baseline
 
 - **Decision:** one row per calendar month with active customers (counted distinctly within the month), new customers (first purchase in the month), purchases, customer product revenue and average purchase value (customer product revenue ÷ purchases). Lines without a Customer ID and non-product lines are shown as separate business totals. December 2011 is flagged partial and left out of trend charts (Partial months rule).
@@ -133,6 +165,8 @@ Sources: `outputs/kpi_by_window.csv`, `kpi_by_month.csv`, `revenue_concentration
 |------|----------------------|--------------------|
 | `sql/02_business_analysis.sql` steps 1 to 8 and `notebooks/03_business_analysis.ipynb`, group 1 | Wrote the SQL and the notebook cells; ran them on a small made-up table before the author ran them | The author ran the notebook from a restarted kernel; the plausibility checks against the Phase 1 customer table and line roles passed; figures are quoted from the saved outputs |
 | This document's group 1 sections | Wrote Work Done, the first Findings subsection, Limitations and Methods Explained from the saved outputs and charts | Every figure traced to an output file; reviewed by the author in `git diff` |
+| `sql/02_business_analysis.sql` steps 9 to 13 and the group 2 notebook cells | Wrote the RFM SQL and cells; ran them on a small made-up table before the author ran them | The author ran the notebook from a restarted kernel; the checks on totals, segment counts and tie handling passed |
+| This document's group 2 sections | Wrote Work Done rows 7 to 9, the RFM Findings subsection and its Methods Explained block | Every figure traced to an output file; reviewed by the author in `git diff` |
 
 ---
 

@@ -35,6 +35,9 @@ Phase 2 tables, built by `notebooks/03_business_analysis.ipynb` with `sql/02_bus
 - `time_windows`: the full period and the RFM window, each with a start date and an exclusive end date.
 - `customer_window_revenue`: one row per customer and window for customers with a purchase in the window: purchases, gross revenue, cancelled value and net revenue.
 - `window_orphan_cancellations`: per window, cancellations by customers with no purchase in that window.
+- `rfm_base`: one row per customer with a purchase in the RFM window: recency in days (full history), frequency and monetary value in the window, 4,250 rows.
+- `rfm_cutoffs`: the 20th, 40th, 60th and 80th percentile cut-offs for recency and monetary value.
+- `customer_rfm`: one row per customer (5,839): recency in days, frequency, monetary value, R, F, M and FM scores (empty for Lapsed) and segment.
 
 ---
 
@@ -135,3 +138,4 @@ None.
 |------|--------|--------|
 | 2026-12-04 | Dictionary created for `clean_lines` and `customers` | Phase 1 clean layer |
 | 2026-12-05 | Phase 2 tables added to Dataset Summary | KPI baseline and concentration (Phase 2, group 1) |
+| 2026-12-05 | RFM tables added to Dataset Summary | RFM segments (Phase 2, group 2) |

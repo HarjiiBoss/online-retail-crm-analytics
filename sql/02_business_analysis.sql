@@ -23,8 +23,8 @@ Notes
 - Reads clean_lines and customers, built in Phase 1 by sql/01_data_preparation.sql.
 - Every rule cited below is in PROJECT_INFO.md -> Analysis Rules.
 - The script runs in steps, separated by "-- @step" lines, so the notebook can
-  check each result before the next step. Steps for RFM, cohorts and
-  inactivity are added as each group of Phase 2 is agreed.
+  check each result before the next step. Steps for cohorts and inactivity
+  are added as each group of Phase 2 is agreed.
 - Tables created here hold Customer IDs and stay in the database; only
   aggregates are written to outputs/.
 
@@ -268,6 +268,138 @@ SELECT country,
 FROM customers
 GROUP BY country
 ORDER BY customers DESC, country;
+
+-- @step 9: RFM base and cut-offs
+-- =============================================================================
+-- 9. Recency, frequency and monetary value for customers with a purchase in
+--    the RFM window (RFM window and RFM scores rules), and the quintile
+--    cut-offs for R and M.
+--    recency_days : reference date - last purchase, from the full history
+--    frequency    : purchases (customer-days) in the RFM window
+--    monetary     : net customer revenue in the RFM window
+--    QUANTILE_CONT interpolates between values; scores are then given by
+--    comparing each value with the cut-offs, so equal values always share a score.
+-- =============================================================================
+CREATE OR REPLACE TABLE rfm_base AS
+SELECT r.customer_id,
+       date_diff('day', c.last_purchase, d.reference_date)  AS recency_days,
+       r.purchases                                          AS frequency,
+       r.net_revenue                                        AS monetary
+FROM customer_window_revenue r
+JOIN customers c USING (customer_id)
+CROSS JOIN analysis_dates d
+WHERE r.time_window = 'RFM window';
+
+CREATE OR REPLACE TABLE rfm_cutoffs AS
+SELECT 'recency_days' AS measure,
+       quantile_cont(recency_days, 0.2) AS q20, quantile_cont(recency_days, 0.4) AS q40,
+       quantile_cont(recency_days, 0.6) AS q60, quantile_cont(recency_days, 0.8) AS q80
+FROM rfm_base
+UNION ALL
+SELECT 'monetary',
+       quantile_cont(monetary, 0.2), quantile_cont(monetary, 0.4),
+       quantile_cont(monetary, 0.6), quantile_cont(monetary, 0.8)
+FROM rfm_base;
+
+-- @step 10: RFM scores and segments
+-- =============================================================================
+-- 10. One row per customer in the customer table.
+--     r_score : 5 when recency <= 20th percentile cut-off ... 1 above the 80th
+--     m_score : 1 when monetary <= 20th percentile cut-off ... 5 above the 80th
+--     f_score : bands 1, 2, 3-4, 5-9, 10+ purchases -> 1 to 5
+--     fm_score: (F + M) / 2 rounded with halves up = (F + M + 1) // 2 in integers
+--     segment : RFM segment map in PROJECT_INFO.md, fixed before scoring;
+--               customers with no purchase in the RFM window are Lapsed
+--     A value equal to a cut-off takes the score below it for M and above it
+--     for R (the "<=" in each CASE), applied the same way to every customer.
+-- =============================================================================
+CREATE OR REPLACE TABLE customer_rfm AS
+WITH rc AS (SELECT q20, q40, q60, q80 FROM rfm_cutoffs WHERE measure = 'recency_days'),
+     mc AS (SELECT q20, q40, q60, q80 FROM rfm_cutoffs WHERE measure = 'monetary'),
+scored AS (
+    SELECT b.customer_id, b.frequency, b.monetary,
+           CASE WHEN b.recency_days <= rc.q20 THEN 5
+                WHEN b.recency_days <= rc.q40 THEN 4
+                WHEN b.recency_days <= rc.q60 THEN 3
+                WHEN b.recency_days <= rc.q80 THEN 2
+                ELSE 1 END                                  AS r_score,
+           CASE WHEN b.frequency >= 10 THEN 5
+                WHEN b.frequency >= 5  THEN 4
+                WHEN b.frequency >= 3  THEN 3
+                WHEN b.frequency = 2   THEN 2
+                ELSE 1 END                                  AS f_score,
+           CASE WHEN b.monetary <= mc.q20 THEN 1
+                WHEN b.monetary <= mc.q40 THEN 2
+                WHEN b.monetary <= mc.q60 THEN 3
+                WHEN b.monetary <= mc.q80 THEN 4
+                ELSE 5 END                                  AS m_score
+    FROM rfm_base b CROSS JOIN rc CROSS JOIN mc
+),
+with_fm AS (
+    SELECT *, (f_score + m_score + 1) // 2 AS fm_score FROM scored
+)
+SELECT c.customer_id,
+       date_diff('day', c.last_purchase, d.reference_date)  AS recency_days,   -- every customer, for later steps
+       s.frequency, s.monetary, s.r_score, s.f_score, s.m_score, s.fm_score,
+       CASE WHEN s.customer_id IS NULL                  THEN 'Lapsed'
+            WHEN s.r_score >= 4 AND s.fm_score >= 4     THEN 'Champions'
+            WHEN s.r_score = 3  AND s.fm_score >= 4     THEN 'Loyal'
+            WHEN s.r_score >= 4 AND s.fm_score >= 2     THEN 'Potential loyalists'
+            WHEN s.r_score >= 4                         THEN 'Recent, low value'
+            WHEN s.r_score = 3                          THEN 'Need attention'
+            WHEN s.fm_score >= 4                        THEN 'At risk (high value)'
+            ELSE                                             'Hibernating' END AS segment
+FROM customers c
+LEFT JOIN with_fm s USING (customer_id)
+CROSS JOIN analysis_dates d;
+
+-- @step 11: RFM segment summary
+-- =============================================================================
+-- 11. Customers and revenue per segment, in the order of the segment map.
+--     rfm_net_revenue  : net customer revenue in the RFM window (0 for Lapsed)
+--     full_net_revenue : net customer revenue over the full period
+--     largest_customers: customers flagged in Phase 1 (Largest customers rule)
+--     Shares and the minimum-size flag are added in the notebook.
+-- =============================================================================
+SELECT r.segment,
+       CASE r.segment WHEN 'Champions' THEN 1 WHEN 'Loyal' THEN 2 WHEN 'Potential loyalists' THEN 3
+                      WHEN 'Recent, low value' THEN 4 WHEN 'Need attention' THEN 5
+                      WHEN 'At risk (high value)' THEN 6 WHEN 'Hibernating' THEN 7 ELSE 8 END AS segment_order,
+       COUNT(*)                                                     AS customers,
+       COUNT(*) FILTER (WHERE c.largest_customer)                   AS largest_customers,
+       ROUND(SUM(COALESCE(r.monetary, 0)), 2)                       AS rfm_net_revenue,
+       ROUND(SUM(c.net_revenue_full), 2)                            AS full_net_revenue,
+       quantile_cont(r.recency_days, 0.5)                           AS median_recency_days,
+       quantile_cont(r.frequency, 0.5)                              AS median_frequency
+FROM customer_rfm r
+JOIN customers c USING (customer_id)
+GROUP BY r.segment
+ORDER BY segment_order;
+
+-- @step 12: customers per score
+-- =============================================================================
+-- 12. Customers per R, F, M and FM score (scored customers only). Ties sharing
+--     a score make the R and M groups unequal in size.
+-- =============================================================================
+SELECT 'R' AS score_type, r_score AS score, COUNT(*) AS customers FROM customer_rfm WHERE r_score IS NOT NULL GROUP BY ALL
+UNION ALL
+SELECT 'F', f_score, COUNT(*) FROM customer_rfm WHERE f_score IS NOT NULL GROUP BY ALL
+UNION ALL
+SELECT 'M', m_score, COUNT(*) FROM customer_rfm WHERE m_score IS NOT NULL GROUP BY ALL
+UNION ALL
+SELECT 'FM', fm_score, COUNT(*) FROM customer_rfm WHERE fm_score IS NOT NULL GROUP BY ALL
+ORDER BY CASE score_type WHEN 'R' THEN 1 WHEN 'F' THEN 2 WHEN 'M' THEN 3 ELSE 4 END, score;
+
+-- @step 13: R by FM grid
+-- =============================================================================
+-- 13. Customers in each R x FM cell (scored customers only), the grid the
+--     segment map is drawn on.
+-- =============================================================================
+SELECT r_score, fm_score, COUNT(*) AS customers
+FROM customer_rfm
+WHERE r_score IS NOT NULL
+GROUP BY ALL
+ORDER BY r_score DESC, fm_score;
 
 -- =============================================================================
 -- Related Documentation
