@@ -27,8 +27,8 @@ Notes
     T         = days from first purchase to the observation date
   The observation date is the day after a period's last date, the same
   convention as the Reference date rule.
-- The script runs in steps, separated by "-- @step" lines; steps for later
-  groups of Phase 4 are added as each group is agreed.
+- The script runs in steps, separated by "-- @step" lines, so the notebook
+  can check each result before the next step.
 - Tables created here hold Customer IDs and stay in the database; only
   aggregates are written to outputs/.
 
@@ -238,6 +238,57 @@ CROSS JOIN analysis_dates d
 JOIN purchase_days p ON p.customer_id = g.customer_id
                     AND p.invoice_date >= d.rfm_start AND p.invoice_date < d.reference_date
 GROUP BY g.customer_id, b.frequency, b.recency_days, c.first_purchase, d.reference_date, g.rfm_net_revenue, g.segment;
+
+-- @step 10: invoice-based purchases
+-- =============================================================================
+-- 10. Sensitivity check for A-004 (Purchase rule: purchases counted as
+--     non-cancelled invoices). One row per customer and sale invoice with at
+--     least one valid product line, dated by the invoice's day. Several
+--     invoices on one day count as several purchases, with gaps of 0 days.
+-- =============================================================================
+CREATE OR REPLACE TABLE invoice_purchases AS
+SELECT customer_id, invoice, MIN(invoice_date) AS invoice_date
+FROM clean_lines
+WHERE valid_product_line AND NOT missing_customer
+GROUP BY customer_id, invoice;
+
+-- @step 11: invoice-based model inputs
+-- =============================================================================
+-- 11. The model inputs of steps 2 and 4, counted in invoices: calibration
+--     inputs with holdout invoices, and full-period inputs to the reference
+--     date. Same customers, periods and observation dates.
+-- =============================================================================
+CREATE OR REPLACE TABLE invoice_model_calibration AS
+WITH calibration AS (
+    SELECT i.customer_id, MIN(i.invoice_date) AS first_purchase, MAX(i.invoice_date) AS last_purchase,
+           COUNT(*) AS purchases
+    FROM invoice_purchases i CROSS JOIN model_periods m
+    WHERE i.invoice_date < m.calibration_end
+    GROUP BY i.customer_id
+),
+holdout AS (
+    SELECT i.customer_id, COUNT(*) AS holdout_purchases
+    FROM invoice_purchases i CROSS JOIN model_periods m
+    WHERE i.invoice_date >= m.calibration_end AND i.invoice_date < m.holdout_end
+    GROUP BY i.customer_id
+)
+SELECT c.customer_id,
+       c.purchases - 1                                         AS frequency,
+       date_diff('day', c.first_purchase, c.last_purchase)     AS recency,
+       date_diff('day', c.first_purchase, m.calibration_end)   AS T,
+       COALESCE(h.holdout_purchases, 0)                        AS holdout_purchases
+FROM calibration c
+CROSS JOIN model_periods m
+LEFT JOIN holdout h USING (customer_id);
+
+CREATE OR REPLACE TABLE invoice_model_full AS
+SELECT i.customer_id,
+       COUNT(*) - 1                                                    AS frequency,
+       date_diff('day', MIN(i.invoice_date), MAX(i.invoice_date))      AS recency,
+       date_diff('day', MIN(i.invoice_date), ANY_VALUE(d.reference_date)) AS T
+FROM invoice_purchases i
+CROSS JOIN analysis_dates d
+GROUP BY i.customer_id;
 
 -- =============================================================================
 -- Related Documentation

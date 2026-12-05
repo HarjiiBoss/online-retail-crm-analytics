@@ -37,6 +37,10 @@ This document records the analyses run in Phase 4 and their results: the purchas
 | 4.4 Step 13: clustering features | Purchases, average order value, recency and tenure for the 4,247 grid customers (`sql/04_modelling.sql` step 9); seeds and bootstrap samples drawn once from `default_rng(42)` | log1p on purchases and average order value, then standardised (Clustering features rule) |
 | 4.4 Step 14: choosing k | k = 2 to 8: median ARI across 10 seeds and 20 bootstrap samples, smallest cluster share, silhouette | k-means, n_init 20, seed 42 (Choosing k rule) |
 | 4.4 Step 15: profiles and comparison with RFM | Clusters in original units; cross-tab and ARI against the RFM segments | Clustering against RFM rule |
+| 4.6 Step 16: invoice-based purchases | Model inputs counted in invoices (`sql/04_modelling.sql` steps 10 and 11); MBG/NBD calibration fit, pass mark, full refit and revenue at risk | Sensitivity check for A-004 (Purchase rule) |
+| 4.6 Step 17: without warm-up customers | MBG/NBD refitted without the 1,691 warm-up customers; revenue at risk for the same customers under both fits | Sensitivity check for A-005 |
+| 4.6 Step 18: without the largest customers | RFM segment revenue shares, choice of k and profiles, Gamma-Gamma check and customer value, revenue at risk, each without the 59 largest customers | Largest customers rule; compared on the same customers |
+| 4.6 Step 19: sensitivity summary | Main and sensitivity results side by side | Relative change; same decision where a rule decides |
 
 ---
 
@@ -128,6 +132,13 @@ Sources: `outputs/clustering_feature_summary.csv`, `k_selection.csv`, `cluster_p
 | P(alive) by hand for three customers (validation plan) | The formula matches the library exactly (difference 0.0) for the first one-time buyer (0.9266), the first customer at the median repeat frequency (0.9464) and the heaviest buyer (0.9984) (`outputs/palive_hand_check.csv`) | Yes: the library computes P(alive) as the formula defines it |
 | BG/NBD in place of MBG/NBD on the holdout | Total ratio 0.9799; group ratios 0.931 to 1.112; would also pass | Yes |
 | Inactive rule (T = 281 days) against P(alive) below 0.5 (A-006) | Agree for 71.48% of customers; the rule calls 1,654 customers inactive whom the model gives P(alive) of 0.5 or more, the model flags 11 the rule calls active | Not a decision check: the rule is the fallback, which does not apply; the disagreement is reported as a limit on the rule |
+| Purchases counted as invoices (A-004) | 36,337 invoices against 32,717 customer-days. MBG/NBD still passes: total ratio 0.951, all eight groups between 0.8 and 1.2, not all on one side. Revenue at risk rises from £242,647.85 to £330,813.46 (+36.3%; 4.15% of the grid's revenue instead of 3.04%) | Yes for the model and the direction; revenue at risk depends on the purchase definition |
+| T at the 75th and 95th percentiles | Not rerun in Phase 4: the validation plan uses them only if the Model fallback applies, and it does not. Phase 2 reports the inactive rate at both | Not applicable |
+| Refit without warm-up customers (A-005) | 4,148 customers; $\alpha$ 87.65 against 68.28, $b$ 2.871 against 3.337. Revenue at risk of the same customers rises from £155,997.97 to £200,131.45 (+28.3%) | Direction kept; size depends on including customers who may have bought before the data starts |
+| Without the largest customers: RFM segment revenue shares | Champions' share of RFM-window revenue falls from 67.56% to 54.72% and every other segment's share rises; Champions remain the largest segment | Yes |
+| Without the largest customers: choice of k and profiles | k = 3 again (median ARI 0.988, silhouette 0.304); the three clusters keep their profiles, with cluster 2 at a median tenure of 117 days | Yes |
+| Without the largest customers: Gamma-Gamma and customer value | Pearson's r 0.025 (check still passes); customer value of the other customers £3,163,294.67 against £3,203,145.19 under the main fit (−1.2%) | Yes |
+| Without the largest customers: revenue at risk | Revenue at risk of the other customers £230,854.88 against £215,718.03 under the main fit (+7.0%) | Yes |
 | Expected order value by hand for three repeat customers and the one-time value (validation plan) | The formula matches the library exactly (difference 0.0) at 1, 3 and 244 repeat purchases and for one-time buyers (`outputs/gamma_gamma_hand_check.csv`) | Yes |
 
 ---
@@ -190,6 +201,8 @@ Sources: `outputs/clustering_feature_summary.csv`, `k_selection.csv`, `cluster_p
 | This document's group 4 sections | Wrote the Work Done rows and the revenue-at-risk Results subsection from the saved outputs | Every figure traced to an output file; reviewed by the author in `git diff` |
 | `sql/04_modelling.sql` step 9 and the group 5 notebook cells | Wrote the features, the stability check, the choice of k, the profiles and the comparison with RFM; ran them on a small made-up table before the author ran them | The author ran the notebook from a restarted kernel; the population and total checks passed |
 | This document's group 5 sections, cluster names and actions | Wrote the Work Done rows and the clustering Results subsection from the saved outputs, and proposed the cluster names and actions | Every figure traced to an output file; names and actions approved by the author; reviewed in `git diff` |
+| `sql/04_modelling.sql` steps 10 and 11 and the group 6 notebook cells | Wrote the invoice-based inputs and every sensitivity rerun, comparing each on the same customers; ran them on a small made-up table before the author ran them | The author ran the notebook from a restarted kernel; the input checks passed |
+| This document's group 6 rows | Wrote the Work Done rows and the sensitivity rows from the saved outputs | Every figure traced to an output file; reviewed by the author in `git diff` |
 
 ---
 
