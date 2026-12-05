@@ -1,3 +1,3 @@
 model,actual,predicted,total_ratio,part_i,groups_judged,groups_in_range,all_groups_one_side,part_ii,passes
-MBG/NBD,7720,7591.337615684566,0.9833338880420422,True,8,8,False,True,True
-BG/NBD,7720,7564.69322021794,0.9798825414790078,True,8,8,False,True,True
+MBG/NBD,7720,7591.337616,0.983334,True,8,8,False,True,True
+BG/NBD,7720,7564.69322,0.979883,True,8,8,False,True,True

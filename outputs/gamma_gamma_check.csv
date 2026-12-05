@@ -1,0 +1,2 @@
+customers,pearson_r,spearman_r,threshold,passes
+3327,0.132175,0.245998,0.3,True

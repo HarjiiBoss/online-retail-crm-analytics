@@ -139,6 +139,28 @@ SELECT COUNT(*)                                         AS customers,
        MIN(T)                                           AS min_T
 FROM model_full;
 
+-- @step 6: repeat order values
+-- =============================================================================
+-- 6. Average repeat order value per customer (Gamma-Gamma check, Order value
+--    rules). An order value is the gross value of one purchase (customer-day);
+--    a repeat order is every purchase after the customer's first. Computed
+--    for the calibration period (the correlation check) and the full period
+--    (the Gamma-Gamma fit for customer value).
+-- =============================================================================
+CREATE OR REPLACE TABLE customer_order_values AS
+WITH numbered AS (
+    SELECT customer_id, invoice_date, purchase_value,
+           ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY invoice_date) AS purchase_number
+    FROM purchase_days
+)
+SELECT customer_id,
+       COUNT(*) FILTER (WHERE purchase_number > 1 AND invoice_date < DATE '2011-06-10')            AS calibration_repeats,
+       AVG(purchase_value) FILTER (WHERE purchase_number > 1 AND invoice_date < DATE '2011-06-10') AS calibration_avg_repeat_value,
+       COUNT(*) FILTER (WHERE purchase_number > 1)                                                 AS repeats,
+       AVG(purchase_value) FILTER (WHERE purchase_number > 1)                                      AS avg_repeat_value
+FROM numbered
+GROUP BY customer_id;
+
 -- =============================================================================
 -- Related Documentation
 -- =============================================================================

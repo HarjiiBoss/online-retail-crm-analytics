@@ -29,6 +29,9 @@ This document records the analyses run in Phase 4 and their results: the purchas
 | 4.2 Step 5: full-period refit | MBG/NBD and BG/NBD refitted for all 5,839 customers with T measured to 10 December 2011 (`sql/04_modelling.sql` steps 4 and 5); P(alive) and expected purchases over 26 weeks (182 days) | Reconciled with Phases 1 and 2: 32,717 purchases, 1,860 inactive customers, 4,247 in the grid population. MAP with flat priors, seed 42 |
 | 4.2 Step 6: P(alive) summaries | P(alive) for one-time and repeat customers under both models, and by RFM segment | Mean, median and share below 0.5 with Wilson intervals |
 | 4.2 Step 7: inactive rule against P(alive) | Cross-tab of the Phase 2 inactive flag (T = 281 days) against P(alive) below 0.5 | Agreement rate with Wilson interval (A-006) |
+| 4.3 Step 8: Gamma-Gamma check | Pearson's r (Spearman's r alongside) between repeat purchases and average repeat order value, calibration period (`sql/04_modelling.sql` step 6) | Gamma-Gamma check rule. Repeat counts reconciled with the purchase model's frequency in both periods |
+| 4.3 Step 9: expected order value | Gamma-Gamma on the 4,172 full-period repeat customers; one-time buyers at the population mean | MAP with flat priors, seed 42; hand check of the expected-spend formula |
+| 4.3 Step 10: customer value | Expected purchases over 26 weeks × expected order value, by customer type and RFM segment | Customer value horizon rule; not discounted |
 
 ---
 
@@ -68,6 +71,15 @@ Sources: `outputs/model_parameters_full.csv`, `palive_summary.csv`, `palive_by_s
 - **Inactive rule against P(alive) (A-006).** The two agree for 4,174 of 5,839 customers (71.48%; 70.31% to 72.63%). Of the 1,860 customers the rule calls inactive, 206 have P(alive) below 0.5 and 1,654 have P(alive) of 0.5 or more (mean 0.795). Of the 3,979 the rule calls active, 11 have P(alive) below 0.5. The rule marks far more customers as gone than the model does. Neither is a ground truth: the data has no record of who has stopped.
 - **What this means for the grid.** With P(alive) below 0.5 as the high-risk cut-off (fixed in Analysis Rules), few customers in the grid population will be high risk; revenue at risk, which weights every customer by 1 − P(alive), still counts the partial risk of the rest.
 
+## What is each customer expected to spend over the next 26 weeks?
+
+Sources: `outputs/gamma_gamma_check.csv`, `model_parameters_gamma_gamma.csv`, `gamma_gamma_hand_check.csv`, `customer_value_summary.csv`. Customer value is predicted: expected purchases from MBG/NBD × expected order value from Gamma-Gamma, for the 26 weeks after 10 December 2011, gross revenue, not discounted.
+
+- **Gamma-Gamma check (A-008).** Among the 3,327 customers with a repeat purchase in the calibration period, Pearson's r between repeat purchases and average repeat order value is 0.132, below the 0.3 limit, so Gamma-Gamma is used. Spearman's r is 0.246: on ranks the link is stronger but still below 0.3.
+- **Expected order value.** Gamma-Gamma gives $p = 2.196$, $q = 3.601$, $v = 462.83$. A one-time buyer's expected order value is the population mean, £390.89. A repeat customer's is pulled from their own average towards that mean, less the more purchases they have: a customer with one repeat purchase averaging £142.31 gets £277.07; the heaviest buyer (244 repeat purchases averaging £1,062.23) gets £1,058.99.
+- **Customer value.** The 5,839 customers are expected to spend £4,359,482.97 over the next 26 weeks, £746.61 per customer on average. Repeat customers account for 93% (£4,064,756.96) and one-time buyers 7% (£294,726.01).
+- **By segment.** Champions account for 60% (£2,610,500.92; £2,628.90 per customer), Hibernating 10%, Loyal 8%, Potential loyalists 7%, At risk (high value) and Need attention 5% each, Lapsed 4% (£155,141.63) and Recent, low value 1%.
+
 ## Model (predictive models only)
 
 <!-- Delete this subsection if no predictive model was built. Otherwise: features and how each was built, held-out or out-of-time performance (AUC or Gini with recall and precision at the threshold used), and calibration. -->
@@ -83,6 +95,7 @@ Sources: `outputs/model_parameters_full.csv`, `palive_summary.csv`, `palive_by_s
 | P(alive) by hand for three customers (validation plan) | The formula matches the library exactly (difference 0.0) for the first one-time buyer (0.9266), the first customer at the median repeat frequency (0.9464) and the heaviest buyer (0.9984) (`outputs/palive_hand_check.csv`) | Yes: the library computes P(alive) as the formula defines it |
 | BG/NBD in place of MBG/NBD on the holdout | Total ratio 0.9799; group ratios 0.931 to 1.112; would also pass | Yes |
 | Inactive rule (T = 281 days) against P(alive) below 0.5 (A-006) | Agree for 71.48% of customers; the rule calls 1,654 customers inactive whom the model gives P(alive) of 0.5 or more, the model flags 11 the rule calls active | Not a decision check: the rule is the fallback, which does not apply; the disagreement is reported as a limit on the rule |
+| Expected order value by hand for three repeat customers and the one-time value (validation plan) | The formula matches the library exactly (difference 0.0) at 1, 3 and 244 repeat purchases and for one-time buyers (`outputs/gamma_gamma_hand_check.csv`) | Yes |
 
 ---
 
@@ -131,6 +144,8 @@ Sources: `outputs/model_parameters_full.csv`, `palive_summary.csv`, `palive_by_s
 | This document's group 1 sections | Wrote Work Done, Decision, the holdout Results subsection and the first robustness rows from the saved outputs | Every figure traced to an output file; reviewed by the author in `git diff` |
 | `sql/04_modelling.sql` steps 4 and 5 and the group 2 notebook cells | Wrote the full-period inputs, the refits, the P(alive) summaries and the cross-tab; ran them on a small made-up table and checked that repeated MAP fits give identical parameters | The author ran the notebook from a restarted kernel; the reconciliation with Phases 1 and 2 passed |
 | This document's group 2 sections | Wrote the Work Done rows, the P(alive) Results subsection and the A-006 robustness row from the saved outputs | Every figure traced to an output file; reviewed by the author in `git diff` |
+| `sql/04_modelling.sql` step 6 and the group 3 notebook cells | Wrote the order values, the Gamma-Gamma check, fit, fallback and hand check, and customer value; checked the spend formulas against the installed library on simulated data | The author ran the notebook from a restarted kernel; the reconciliation and hand-check assertions passed |
+| This document's group 3 sections | Wrote the Work Done rows, the customer value Results subsection and the hand-check robustness row from the saved outputs | Every figure traced to an output file; reviewed by the author in `git diff` |
 
 ---
 
