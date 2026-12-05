@@ -23,8 +23,7 @@ Notes
 - Reads clean_lines and customers, built in Phase 1 by sql/01_data_preparation.sql.
 - Every rule cited below is in PROJECT_INFO.md -> Analysis Rules.
 - The script runs in steps, separated by "-- @step" lines, so the notebook can
-  check each result before the next step. Steps for inactivity are added
-  when that group of Phase 2 is agreed.
+  check each result before the next step.
 - Tables created here hold Customer IDs and stay in the database; only
   aggregates are written to outputs/.
 
@@ -467,6 +466,96 @@ GROUP BY ALL;
 SELECT *
 FROM cohort_cells
 ORDER BY first_cohort_month, months_since;
+
+-- @step 16: median gaps and the inactivity threshold
+-- =============================================================================
+-- 16. Inactivity threshold T (Inactivity threshold rule).
+--     A gap is the days from one purchase to the customer's next purchase. Only
+--     gaps that start before 10 June 2011 (the start of the purchase-model
+--     holdout, Calibration and holdout rule) are used; the next purchase may
+--     fall up to the last invoice date. Each repeat customer with at least one
+--     such gap contributes the median of their gaps, so frequent buyers count
+--     once. T is a percentile of these medians, rounded to whole days:
+--     90th (main), 75th and 95th (sensitivity checks).
+-- =============================================================================
+CREATE OR REPLACE TABLE customer_median_gaps AS
+WITH ordered AS (
+    SELECT customer_id, invoice_date,
+           LEAD(invoice_date) OVER (PARTITION BY customer_id ORDER BY invoice_date) AS next_purchase
+    FROM purchase_days
+),
+gaps AS (
+    SELECT customer_id, date_diff('day', invoice_date, next_purchase) AS gap_days
+    FROM ordered
+    WHERE next_purchase IS NOT NULL
+      AND invoice_date < DATE '2011-06-10'          -- gap starts before the holdout
+)
+SELECT customer_id,
+       COUNT(*)                          AS gaps,
+       quantile_cont(gap_days, 0.5)      AS median_gap_days
+FROM gaps
+GROUP BY customer_id;
+
+CREATE OR REPLACE TABLE inactivity_thresholds AS
+SELECT 75 AS percentile, CAST(ROUND(quantile_cont(median_gap_days, 0.75)) AS INTEGER) AS t_days,
+       COUNT(*) AS customers_with_gaps FROM customer_median_gaps
+UNION ALL
+SELECT 90, CAST(ROUND(quantile_cont(median_gap_days, 0.90)) AS INTEGER), COUNT(*) FROM customer_median_gaps
+UNION ALL
+SELECT 95, CAST(ROUND(quantile_cont(median_gap_days, 0.95)) AS INTEGER), COUNT(*) FROM customer_median_gaps;
+
+-- @step 17: inactive customers
+-- =============================================================================
+-- 17. One row per customer and threshold (Inactive customer rule): inactive
+--     when recency at the reference date is greater than T. T comes from
+--     repeat customers and is applied to every customer, one-time buyers
+--     included. The segment and cohort are attached for steps 19 and 20.
+-- =============================================================================
+CREATE OR REPLACE TABLE customer_inactivity AS
+SELECT r.customer_id, r.recency_days, r.segment,
+       CASE WHEN c.warm_up THEN 'Warm-up' ELSE strftime(c.first_purchase, '%Y-%m') END AS cohort,
+       c.purchases >= 2                                 AS repeat_customer,
+       t.percentile, t.t_days,
+       r.recency_days > t.t_days                        AS inactive
+FROM customer_rfm r
+JOIN customers c USING (customer_id)
+CROSS JOIN inactivity_thresholds t;
+
+-- @step 18: inactive customer rate
+-- =============================================================================
+-- 18. Inactive customer rate for all customers, and for repeat and one-time
+--     customers, at each threshold. The Wilson interval is added in the notebook.
+-- =============================================================================
+SELECT percentile, t_days, 'all customers' AS customer_group,
+       COUNT(*) AS customers, COUNT(*) FILTER (WHERE inactive) AS inactive_customers
+FROM customer_inactivity GROUP BY percentile, t_days
+UNION ALL
+SELECT percentile, t_days, CASE WHEN repeat_customer THEN 'repeat customers' ELSE 'one-time customers' END,
+       COUNT(*), COUNT(*) FILTER (WHERE inactive)
+FROM customer_inactivity GROUP BY ALL
+ORDER BY percentile, customer_group;
+
+-- @step 19: inactive customers by RFM segment
+-- =============================================================================
+-- 19. Inactive customer rate per RFM segment at each threshold. Recency drives
+--     both R and the inactive flag, so these rates partly restate how the
+--     segments were built.
+-- =============================================================================
+SELECT segment, percentile, t_days,
+       COUNT(*) AS customers, COUNT(*) FILTER (WHERE inactive) AS inactive_customers
+FROM customer_inactivity
+GROUP BY ALL
+ORDER BY segment, percentile;
+
+-- @step 20: inactive customers by cohort
+-- =============================================================================
+-- 20. Inactive customer rate per cohort at each threshold.
+-- =============================================================================
+SELECT cohort, percentile, t_days,
+       COUNT(*) AS customers, COUNT(*) FILTER (WHERE inactive) AS inactive_customers
+FROM customer_inactivity
+GROUP BY ALL
+ORDER BY cohort, percentile;
 
 -- =============================================================================
 -- Related Documentation

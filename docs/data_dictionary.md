@@ -39,6 +39,9 @@ Phase 2 tables, built by `notebooks/03_business_analysis.ipynb` with `sql/02_bus
 - `rfm_cutoffs`: the 20th, 40th, 60th and 80th percentile cut-offs for recency and monetary value.
 - `customer_rfm`: one row per customer (5,839): recency in days, frequency, monetary value, R, F, M and FM scores (empty for Lapsed) and segment.
 - `cohort_cells`: one row per cohort and month since first purchase that the whole cohort has reached: cohort, warm-up flag, cohort size, months observed and active customers.
+- `customer_median_gaps`: one row per repeat customer with a gap starting before 10 June 2011: number of such gaps and their median in days, 3,755 rows.
+- `inactivity_thresholds`: T at the 75th, 90th and 95th percentiles of the median gaps, in whole days.
+- `customer_inactivity`: one row per customer and threshold: recency, segment, cohort, repeat flag, T and the inactive flag.
 
 ---
 
@@ -141,3 +144,4 @@ None.
 | 2026-12-05 | Phase 2 tables added to Dataset Summary | KPI baseline and concentration (Phase 2, group 1) |
 | 2026-12-05 | RFM tables added to Dataset Summary | RFM segments (Phase 2, group 2) |
 | 2026-12-05 | `cohort_cells` added to Dataset Summary | Cohort retention (Phase 2, group 3) |
+| 2026-12-05 | Inactivity tables added to Dataset Summary | Inactivity (Phase 2, group 4) |

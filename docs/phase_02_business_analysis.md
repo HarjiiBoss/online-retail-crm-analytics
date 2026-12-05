@@ -8,9 +8,9 @@ This document records what was done and found during Phase 2: the KPI baseline, 
 
 | Field | Value |
 |--------|-------|
-| Status | In Progress |
+| Status | Complete |
 | Started | 2026-12-05 |
-| Completed | |
+| Completed | 2026-12-05 |
 | Owner | Taofeek Salami |
 | Branch | `phase-2-business-analysis` |
 
@@ -33,6 +33,9 @@ This document records what was done and found during Phase 2: the KPI baseline, 
 | 9. Customers per score and the R × FM grid | Steps 12 and 13 | `03_business_analysis.ipynb` | Score sizes and the grid the segment map is drawn on. No recency or monetary value is split across two scores |
 | 10. Cohort retention table | Steps 14 and 15 | `03_business_analysis.ipynb` | Month-N retention with a Wilson interval for every cohort cell; unreached cells blank. Month 0 equals cohort size in every cohort, and the cohorts plus the 27 customers first seen in December 2011 add up to 5,839 |
 | 11. Retention across comparable cohorts | Notebook only | `03_business_analysis.ipynb` | Lowest, median and highest retention at months 1, 2, 3, 6, 9, 12 and 18 across cohorts outside the warm-up with at least 100 customers |
+| 12. Inactivity threshold | Step 16 | `03_business_analysis.ipynb` | Median gap per repeat customer (gaps starting before 10 June 2011) and T at the 75th, 90th and 95th percentiles. The 3,755 customers used are a subset of the repeat customers |
+| 13. Inactive customer rate | Steps 17 and 18 | `03_business_analysis.ipynb` | Inactive customer rate for all, repeat and one-time customers at each T. Every threshold counts all 5,839 customers, and a higher T never gives more inactive customers |
+| 14. Inactive customers by segment and cohort | Steps 19 and 20 | `03_business_analysis.ipynb` | Inactive customer rate per RFM segment and per cohort. Both add up to the totals at every threshold |
 
 ---
 
@@ -87,15 +90,23 @@ Sources: `outputs/cohort_retention.csv`, `cohort_retention_matrix.csv`, `cohort_
 - **Calendar months.** Within a row, cells that fall in September to November are often higher than cells in the months after. The May 2010 cohort is at 25.69% in October 2010 (month 5) and 5.93% in January 2011 (month 8). This matches the November peak in the KPI baseline and is carried to Phase 3 with A-007.
 - **Warm-up.** The warm-up group's rates are higher than the comparable cohorts' median at every month shown, for example 29.45% against 15.42% at month 12. The warm-up includes customers who may have bought before the data starts, so it is described but not compared with the monthly cohorts.
 
+## How long is a normal gap between purchases, and how many customers are past it?
+
+Sources: `outputs/inactivity_thresholds.csv`, `inactive_rates.csv`, `inactive_by_segment.csv`, `inactive_by_cohort.csv`.
+
+- **T.** Across the 3,755 repeat customers with at least one gap starting before 10 June 2011, 90% have a median gap of 281 days or less, so T = 281 days. The sensitivity thresholds are 160 days (75th percentile) and 363 days (95th). T is below 365 days, so the Model fallback's "cannot be sized" case does not apply; the 95th percentile is 2 days short of it.
+- **Inactive customer rate.** 1,860 of 5,839 customers (31.85%; 95% interval 30.67% to 33.06%) had not bought for more than 281 days at the reference date. At the sensitivity thresholds the rate is 42.75% (T = 160) and 27.32% (T = 363).
+- **One-time and repeat customers.** 60.95% of one-time customers (1,016 of 1,667) are inactive, against 20.23% of repeat customers (844 of 4,172). T comes from repeat customers' gaps and is applied to one-time buyers too, as the rule sets out.
+- **By segment.** All 1,589 Lapsed customers are inactive, and no customer with an R score of 3 or more is; both follow from the definitions (R uses the same recency, and the R 3 cut-off of 69.8 days is below T). Among customers who bought in the RFM window, inactive customers are in Hibernating (268 of 1,476, 18.16%) and At risk (high value) (3 of 224, 1.34%): customers whose last purchase was 282 to 365 days before the reference date.
+- **By cohort.** Cohorts from April 2011 have no inactive customers because none of their members has been seen for more than 281 days. Among comparable cohorts from March 2010 to February 2011, the rate ranges from 39.91% (March 2010) to 51.83% (November 2010); the warm-up group is at 33.53%.
+
 ---
 
 # Charts
 
 <!-- Each kept chart, with the finding its title states. Its relationship and chart type go in docs/charts.md (Chart Selection). -->
 
-| Chart | Finding |
-|-------|---------|
-| | |
+No chart is kept in Phase 2. The charts in `notebooks/03_business_analysis.ipynb` are exploratory; kept charts are drawn in Phase 5 from the saved outputs.
 
 ---
 
@@ -103,7 +114,12 @@ Sources: `outputs/cohort_retention.csv`, `cohort_retention_matrix.csv`, `cohort_
 
 <!-- What the evidence so far points to, stated as descriptive leads (which step, which data check), not as tested conclusions. -->
 
--
+- **Protect the Champions and the largest accounts.** 993 Champions hold 67.56% of the year's net customer revenue, and the top 1% of customers hold 31.22% of full-period revenue (steps 4 and 8). Losing a few of them would move revenue more than any other group; the commercial lead owns the largest accounts in the segment map.
+- **Prioritise the At risk (high value) segment for personal win-back.** 224 customers with £486,098.26 of the year's revenue and a median of 101 days since their last purchase (step 8). Whether they are still active is not known from the rule; P(alive) in Phase 4 ranks them.
+- **Focus onboarding on the second purchase.** 60.95% of one-time customers are inactive, against 20.23% of repeat customers (step 13), and the median month-1 retention of comparable cohorts is 20.27% (step 11).
+- **Keep Lapsed customers to a low-cost test.** 1,589 customers bought nothing in the past year; they hold £1,182,669.45 of full-period revenue but none of the past year's (step 8).
+- **Plan contact around the autumn peak.** Revenue and retention cells are highest from September to November in both years (steps 3 and 10); a win-back sent in the quietest months would be measured against the lowest baseline.
+- **Record a Customer ID on more sales.** 13.49% of valid product revenue cannot be linked to a customer (step 5), so none of it can be segmented or retained.
 
 ---
 
@@ -111,7 +127,10 @@ Sources: `outputs/cohort_retention.csv`, `cohort_retention_matrix.csv`, `cohort_
 
 <!-- Questions the descriptive results cannot answer, which Phase 3 chooses methods for. -->
 
--
+- **How likely is each customer to still be active, and what will they spend?** The inactive rule is a yes/no cut at 281 days that treats a customer just past T and one silent for two years the same. A probability (P(alive)) and expected purchases need a purchase model (MBG/NBD as planned, with Gamma-Gamma for spend), checked on the holdout against the pass mark.
+- **Does the autumn peak break the purchase model's steady-rate assumption (A-007)?** The monthly baseline and the cohort cells both show it; the holdout (June to December 2011) includes the peak, so the pass mark tests whether predictions survive it.
+- **Do behaviour-based clusters find groups that RFM misses?** RFM cuts fixed scores on three measures; k-means on purchases, order value, recency and tenure can show whether the same customers group together without the cut-offs.
+- **How much revenue sits with customers of high value and high risk?** Segment revenue shows where value is; sizing revenue at risk needs a risk measure per customer (P(alive), or the inactive rule under the Model fallback), which the descriptive work does not give.
 
 ---
 
@@ -122,6 +141,8 @@ Sources: `outputs/cohort_retention.csv`, `cohort_retention_matrix.csv`, `cohort_
 - 13.49% of valid product revenue has no Customer ID and is outside every customer metric, so customer totals understate business revenue.
 - The data starts on 1 December 2009, so customers who bought before then appear as new in the first months; repeat rates and customer counts for those months cannot show earlier history.
 - Revenue is sales value, not margin; non-product lines and cancellations by customers with no purchase in the window are reported but not assigned to customers.
+- T is biased short: gaps starting before 10 June 2011 that had not ended by 9 December 2011 are not seen, so long gaps are under-represented. Inactivity is a rule, not an observed departure.
+- Inactive rates by segment and by cohort partly follow from the definitions (recency, cohort age) and are reported to size groups, not as findings about them.
 
 ---
 
@@ -168,6 +189,12 @@ Sources: `outputs/cohort_retention.csv`, `cohort_retention_matrix.csv`, `cohort_
 - **Alternatives considered:** a rolling 30-day definition of a month would mix calendar months and break the link to the monthly KPIs; counting unreached cells as 0% would show customers as gone when they were never observed; keeping December 2009 as an ordinary cohort would count every earlier customer as new.
 - **How to read the result:** a row follows one cohort over time; a column compares cohorts at the same age. Rates count any purchase in the month, not continuous activity, so a customer can be absent in month 2 and back in month 3.
 
+### Inactivity threshold and inactive customers
+
+- **Decision:** for each repeat customer, the median of their gaps between consecutive purchases, using only gaps that start before 10 June 2011 (the next purchase may fall up to 9 December 2011). T is the 90th percentile of these medians, rounded to whole days (281); the 75th (160) and 95th (363) are sensitivity checks. A customer is inactive when recency at the reference date is greater than T, applied to every customer.
+- **Alternatives considered:** pooling every gap would let frequent buyers, who have the most gaps, pull T down; a fixed industry threshold such as 180 days ignores this business's buying rhythm; gaps starting after 10 June 2011 would overlap the purchase model's holdout.
+- **How to read the result:** the inactive rate counts customers silent for longer than 9 in 10 repeat customers' usual gap. It is a rule, so it cannot say how likely a customer is to return, and it is sensitive to the percentile chosen (42.75% to 27.32% across the three thresholds).
+
 ### Monthly KPI baseline
 
 - **Decision:** one row per calendar month with active customers (counted distinctly within the month), new customers (first purchase in the month), purchases, customer product revenue and average purchase value (customer product revenue ÷ purchases). Lines without a Customer ID and non-product lines are shown as separate business totals. December 2011 is flagged partial and left out of trend charts (Partial months rule).
@@ -188,6 +215,8 @@ Sources: `outputs/cohort_retention.csv`, `cohort_retention_matrix.csv`, `cohort_
 | This document's group 2 sections | Wrote Work Done rows 7 to 9, the RFM Findings subsection and its Methods Explained block | Every figure traced to an output file; reviewed by the author in `git diff` |
 | `sql/02_business_analysis.sql` steps 14 and 15 and the group 3 notebook cells | Wrote the cohort SQL and cells, then replaced a `fillna("")` call that raised a pandas warning; ran them on a small made-up table before the author ran them | The author ran the notebook from a restarted kernel with no warnings; the month-0 and customer-total checks passed |
 | This document's group 3 sections | Wrote Work Done rows 10 and 11, the cohort Findings subsection and its Methods Explained block | Every figure traced to an output file; reviewed by the author in `git diff` |
+| `sql/02_business_analysis.sql` steps 16 to 20 and the group 4 notebook cells | Wrote the inactivity SQL and cells; found on a made-up table that Wilson intervals at exactly 0% or 100% fell a hair outside 0–1 and clipped them | The author ran the notebook from a restarted kernel; the threshold, total and partition checks passed |
+| This document's group 4 and closing sections | Wrote Work Done rows 12 to 14, the inactivity Findings subsection, its Methods Explained block, Charts, Initial Recommendations, Questions for Phase 3, Limitations and Phase Outcome | Every figure traced to an output file; reviewed by the author in `git diff` |
 
 ---
 
@@ -195,19 +224,21 @@ Sources: `outputs/cohort_retention.csv`, `cohort_retention_matrix.csv`, `cohort_
 
 Proceed only when:
 
-- [ ] Primary business questions answered descriptively, each finding supported by an output
-- [ ] Every metric used is defined in PROJECT_INFO.md with its unit of analysis, denominator and time window
-- [ ] Plausibility checks passed: row counts after every filter, joins checked against what drives them, additive totals reconcile, distinct counts not summed across groups, extreme values investigated
-- [ ] Each metric's name matches its definition (rate or share, lost or at risk)
-- [ ] No segment defined using the outcome is described as predicting it
-- [ ] Questions for Phase 3 identified, and any need for advanced methods justified
-- [ ] Methods Explained filled in for every method, rule or definition used in this phase
-- [ ] README updated: Progress, Reproducibility steps and Documentation table
-- [ ] AI Assistance filled in: what each AI tool did and how it was checked (Principle 9)
-- [ ] `python3 tools/check_phase.py 2` passes (includes every notebook run from a fresh kernel)
+- [x] Primary business questions answered descriptively, each finding supported by an output
+- [x] Every metric used is defined in PROJECT_INFO.md with its unit of analysis, denominator and time window
+- [x] Plausibility checks passed: row counts after every filter, joins checked against what drives them, additive totals reconcile, distinct counts not summed across groups, extreme values investigated
+- [x] Each metric's name matches its definition (rate or share, lost or at risk)
+- [x] No segment defined using the outcome is described as predicting it
+- [x] Questions for Phase 3 identified, and any need for advanced methods justified
+- [x] Methods Explained filled in for every method, rule or definition used in this phase
+- [x] README updated: Progress, Reproducibility steps and Documentation table
+- [x] AI Assistance filled in: what each AI tool did and how it was checked (Principle 9)
+- [x] `python3 tools/check_phase.py 2` passes (includes every notebook run from a fresh kernel)
 
 ---
 
 # Phase Outcome
 
 <!-- Two to four sentences: what Phase 2 found and which questions go to Phase 3. -->
+
+Revenue is concentrated: the top 1% of customers hold 31.22% of full-period net customer revenue, and the 993 Champions hold 67.56% of the past year's. The inactivity threshold is 281 days, and 31.85% of customers are past it, 60.95% of one-time buyers against 20.23% of repeat customers. Monthly revenue and cohort retention are highest from September to November in both years, a risk to the purchase model's steady-rate assumption. Phase 3 chooses methods for the questions this work cannot answer: each customer's probability of still being active and expected spend, whether clusters find groups RFM misses, and how much revenue sits with customers of high value and high risk.
