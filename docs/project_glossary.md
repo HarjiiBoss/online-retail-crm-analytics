@@ -7,8 +7,10 @@ Terms used in this project's documentation, code and findings. Definitions are w
 | Term | Category | Definition | Notes |
 |------|----------|------------|------|
 | Average purchase value (monthly) | Business | Customer product revenue in a month ÷ purchases in that month | Not the same as Order value |
+| Behaviour clusters | Business | Three k-means groups of grid customers: Established regulars, Newer customers (median tenure 127 days) and Quiet occasional buyers | Compared with the RFM segments in Phase 4 |
 | Cancellation | Business | An invoice whose number starts with "C", reversing goods sold | Documented by UCI |
 | Cohort | Business | Customers grouped by the calendar month of their first purchase | Warm-up customers form one group |
+| Customer value (26 weeks) | Business | Expected purchases in the 26 weeks after the reference date × expected order value | Gross revenue, not discounted, not margin |
 | Inactive customer | Business | A customer whose silence since their last purchase is longer than T | Called "inactive", never "churned" |
 | Lapsed | Business | Customers with no purchase in the RFM window | Their own group in the RFM segment map |
 | Month-N retention | Business | Share of a cohort with a purchase in the Nth calendar month after the cohort month | Months not yet reached are blank, not 0% |
@@ -31,6 +33,7 @@ Terms used in this project's documentation, code and findings. Definitions are w
 | Raw layer | Technical | `raw_lines`: the file as read, every value as text with its arrival type | Never edited |
 | Adjusted Rand index (ARI) | Analytical | Agreement between two groupings of the same customers, corrected for chance: 1 is identical, about 0 is chance | Used for k-means stability and to compare clusters with RFM |
 | Calibration period | Analytical | 1 December 2009 to 9 June 2011, the purchases the model is fitted on before the holdout check | — |
+| Expected order value | Analytical | Gamma-Gamma's estimate of a customer's spend per purchase, between their own average and the population mean | One-time buyers get the population mean |
 | FM score | Analytical | (F + M) ÷ 2, rounded with halves up | Segments are named on R against FM |
 | Gamma-Gamma | Analytical | A model of spend per purchase across customers, used for expected order value | Used only if its correlation check passes |
 | Holdout period | Analytical | 10 June to 9 December 2011 (26 weeks), the purchases the calibrated model must predict | Judged by the pass mark |
@@ -38,9 +41,11 @@ Terms used in this project's documentation, code and findings. Definitions are w
 | MAP | Analytical | Maximum a posteriori: the single most probable set of model parameters given the data and the priors | How every model in Phase 4 is fitted |
 | MBG/NBD | Analytical | Modified BG/NBD: a model of repeat buying in which a customer can stop after any purchase, including the first | Primary purchase model |
 | P(alive) | Analytical | The model's probability that a customer is still buying at the reference date | A model estimate |
+| Pass mark | Analytical | The holdout test MBG/NBD had to pass: total predicted purchases within ±10% of actual, each repeat-purchase group of 100+ customers within 0.8 to 1.2, not all on one side | Fixed in Analysis Rules before any fit |
 | Reference date | Analytical | The day after the last invoice date, 10 December 2011; recency is measured to it | — |
 | RFM scores | Analytical | R (recency) and M (monetary value) scored 1 to 5 by quintile cut-offs, equal values sharing a score; F (frequency) by fixed bands 1, 2, 3–4, 5–9, 10+ | 5 is best |
 | RFM window | Analytical | The 365 days ending on the last invoice date: 10 December 2010 to 9 December 2011 | Window for F, M, the grid and clustering |
+| Sensitivity check | Analytical | A rerun with one definition or group changed, reported as keeping or changing the main result | Every check is listed in the Phase 3 validation plan |
 | Silhouette score | Analytical | How much closer customers are to their own cluster than to the next one, from −1 to 1 | Chooses k among stable options |
 | T | Analytical | The inactivity threshold: the 90th percentile of repeat customers' median gaps between purchases | 281 days (Phase 2) |
 | Wilson interval | Analytical | A 95% interval for a rate that stays within 0–100% and suits small groups | Reported with every rate; not a significance test |

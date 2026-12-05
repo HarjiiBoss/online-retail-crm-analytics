@@ -4,7 +4,7 @@ CRM analysis of two years of UK online retail transactions: which customers to p
 
 Built with the Data Analysis Playbook v3.10.1.
 
-> **Status:** Phase 3 complete. Findings will be added when the project is complete.
+> **Status:** Phase 4 complete. Findings will be added when the project is complete.
 
 <!-- Add an Executive Summary section (key findings, business impact, recommendations) in Phase 5, once the analysis is finished. Until then the status line above is enough. -->
 
@@ -50,7 +50,7 @@ The data file is not stored in this repository; Reproducibility explains how to 
 - [x] Phase 1 — Data Loading, Cleaning & Exploration
 - [x] Phase 2 — Business Analysis
 - [x] Phase 3 — Analytical Method Selection
-- [ ] Phase 4 — Advanced Analytics & Modelling
+- [x] Phase 4 — Advanced Analytics & Modelling
 - [ ] Phase 5 — Reporting, Communication & Publication
 
 ---
@@ -74,6 +74,7 @@ The data file is not stored in this repository; Reproducibility explains how to 
 4. Run `notebooks/01_data_loading.ipynb` from a restarted kernel. It checks the checksum and builds the raw layer, the table `raw_lines` in `data/processed/online_retail.duckdb` (a few minutes).
 5. Run `notebooks/02_cleaning_eda.ipynb` from a restarted kernel. It checks the dates and data quality, then runs `sql/01_data_preparation.sql` to build the clean layer (`clean_lines`) and the customer table (`customers`), and reconciles them with the raw layer. `sql/00_setup.sql` lists the tables and their row counts.
 6. Run `notebooks/03_business_analysis.ipynb` from a restarted kernel. It runs `sql/02_business_analysis.sql` step by step for the KPI baseline, revenue concentration, RFM segments, cohort retention and inactivity, checks each result against the Phase 1 tables, and writes the aggregated tables to `outputs/`.
+7. Run `notebooks/04_modelling.ipynb` from a restarted kernel. It builds the model inputs with `sql/04_modelling.sql`, fits MBG/NBD, BG/NBD and Gamma-Gamma by MAP (flat priors, seed 42, one maths thread), checks MBG/NBD on the holdout, sizes revenue at risk on the value-risk grid, runs k-means against the RFM segments and every sensitivity check, and writes the aggregated tables to `outputs/` (a few minutes).
 
 Later steps are added as each phase is completed.
 
@@ -110,6 +111,7 @@ online-retail-crm-analytics/
 | [docs/phase_01_data_preparation.md](docs/phase_01_data_preparation.md) | Phase 1 record: provenance, profiling, data quality, cleaning and reconciliation |
 | [docs/phase_02_business_analysis.md](docs/phase_02_business_analysis.md) | Phase 2 record: KPI baseline, revenue concentration, RFM segments, cohort retention and inactivity |
 | [docs/phase_03_method_selection.md](docs/phase_03_method_selection.md) | Phase 3 record: methods for Phase 4, their assumptions and the validation plan |
+| [docs/phase_04_advanced_analysis.md](docs/phase_04_advanced_analysis.md) | Phase 4 record: purchase model and holdout check, P(alive), customer value, revenue at risk, clustering and sensitivity checks |
 | [docs/data_dictionary.md](docs/data_dictionary.md) | Definition of every column |
 | [docs/cleaning_log.md](docs/cleaning_log.md) | Every change between the raw and clean data |
 | [docs/project_glossary.md](docs/project_glossary.md) | Terms used in the project |

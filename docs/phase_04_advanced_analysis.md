@@ -8,9 +8,9 @@ This document records the analyses run in Phase 4 and their results: the purchas
 
 | Field | Value |
 |--------|-------|
-| Status | In Progress |
+| Status | Complete |
 | Started | 2026-12-05 |
-| Completed | |
+| Completed | 2026-12-05 |
 | Owner | Taofeek Salami |
 | Branch | `phase-4-advanced-analysis` |
 
@@ -48,7 +48,7 @@ This document records the analyses run in Phase 4 and their results: the purchas
 
 <!-- The outcome the rules fixed in Phase 0 give, in one or two sentences, including "collect more evidence" where that is the result. -->
 
-MBG/NBD passes the pass mark on the holdout, so its P(alive) and expected purchases are used for customer value and revenue at risk, and the Model fallback does not apply.
+MBG/NBD passes the pass mark on the holdout, so its P(alive) and expected purchases are used for customer value and revenue at risk, and the Model fallback does not apply. Gamma-Gamma passes its check and is used for expected order value. k-means finds a stable grouping at k = 3, so the clusters are reported alongside the RFM segments.
 
 ---
 
@@ -117,9 +117,21 @@ Sources: `outputs/clustering_feature_summary.csv`, `k_selection.csv`, `cluster_p
 - **What clustering adds.** Cluster 2 separates customers by tenure, which RFM does not use: its members first bought a median 127 days before the reference date. RFM spreads them across six segments, mostly Potential loyalists (362), Need attention (354), Hibernating (325) and Champions (185). RFM's only segment for new customers, Recent, low value, holds 132 customers, 103 of them in cluster 2.
 - **Proposed actions.** Cluster 1: protect, as for Champions and Loyal, with personal contact for the largest accounts. Cluster 2: second-purchase onboarding for customers in their first months, whatever their RFM segment. Cluster 3: low-cost automated reactivation, as for Hibernating.
 
-## Model (predictive models only)
+## What the results mean for the CRM decision
 
-<!-- Delete this subsection if no predictive model was built. Otherwise: features and how each was built, held-out or out-of-time performance (AUC or Gini with recall and precision at the threshold used), and calibration. -->
+This reading uses the evidence levels of the results above: P(alive), customer value and revenue at risk are predicted by models that passed their checks; differences between segments and clusters are associations, partly built into how the groups are defined; nothing here shows what a contact would change.
+
+- **Revenue at risk is modest and spread out.** The model puts £242,647.85, 3.04% of the past year's net revenue from the grid population, with customers who are probably no longer active; counting purchases as invoices or leaving out customers who may predate the data puts it higher (up to £330,813.46, 4.15%). In every version, most of it sits with customers whose individual risk is low, not with a short list of high-risk accounts: only 37 grid customers have P(alive) below 0.5.
+- **Protect first, because value is concentrated.** Champions hold 67.56% of the past year's revenue (54.72% without the 59 largest customers) and the established-regulars cluster 81.6%; their mean P(alive) is above 0.97. A small loss rate on these customers is still £51,237.13 of revenue at risk among Champions.
+- **Win back by segment, not by a list.** Hibernating (£76,330.64) and At risk (high value) (£67,808.32) together hold 59.40% of revenue at risk; At risk (high value) has the highest share of its own revenue at risk (13.95%), which supports the segment map's personal win-back contact for it, and Hibernating's size supports low-cost automated contact.
+- **Onboard newer customers whatever their RFM segment.** The newer-customers cluster (1,409 customers, median tenure 127 days) is spread across six RFM segments; the Phase 2 inactive rate for one-time buyers (60.95%) and month-1 retention (median 20.27%) point to the second purchase as the step to support.
+- **Use P(alive), not the 281-day rule, to rank risk.** The model passed its holdout check and the rule did not have one; the two disagree for 28.52% of customers, almost all of them customers the rule calls inactive and the model rates 0.5 or more.
+
+## Model
+
+- **Features:** for each customer, repeat purchases (frequency), days from first to last purchase (recency) and days from first purchase to the observation date (T), in customer-days; built in SQL from `purchase_days` and reconciled with Phases 1 and 2 before every fit.
+- **Held-out performance:** fitted on 1 December 2009 to 9 June 2011, MBG/NBD predicted 7,591.34 purchases in the 26-week holdout against 7,720 actual (ratio 0.983) and every repeat-purchase group within 0.920 to 1.088, passing the pass mark set before the fit. Classification measures (AUC, recall, precision) do not apply: the model predicts purchase counts and a probability of being active, and the data has no observed drop-out to classify.
+- **Calibration:** in aggregate, by repeat-purchase group, as above; individual P(alive) values cannot be checked, because no customer's drop-out is observed.
 
 ---
 
@@ -149,13 +161,22 @@ Sources: `outputs/clustering_feature_summary.csv`, `k_selection.csv`, `cluster_p
 
 <!-- Assumptions the results depend on that the data cannot confirm, each with its register ID. -->
 
--
+- **A customer-day is one buying occasion (A-004).** The model passes either way, but revenue at risk is 36.3% higher when purchases are counted as invoices.
+- **First purchase in the data is the first with the business (A-005).** Not testable; refitting without warm-up customers raises revenue at risk for the same customers by 28.3%.
+- **Steady buying rate while active (A-007).** The holdout covers the autumn peak and the model passes, but the assumption itself is not tested; P(alive) taken in December, after the peak, may read the post-peak quiet as drop-out.
+- **All recent revenue of a gone customer is lost (A-009).** Not testable; revenue at risk is an upper bound.
+- **Customers act independently.** Not testable; linked accounts would make the fit look more certain than it is.
+- **Point estimates only.** MAP fits give no interval on P(alive), customer value or revenue at risk; the sensitivity checks are the only measure of how far they could move.
 
 ## What the Results Do Not Show
 
 <!-- What a reader might take from the results that they do not support: causes, effects of a change, outcomes outside the data. -->
 
--
+- Revenue at risk is not a forecast of revenue that will be lost: it weights recent revenue by the probability that a customer has stopped, assumes none would be recovered, and says nothing about next year's revenue from customers who stay.
+- No result shows that contacting a customer would change their behaviour; the data has no contact or campaign records.
+- P(alive) is checked only in aggregate; a single customer's value is an estimate, not an observation.
+- Customer value is gross revenue over 26 weeks, not margin and not lifetime value.
+- Segment and cluster differences describe the customers in this data; they do not say why customers behave as they do.
 
 ---
 
@@ -203,6 +224,7 @@ Sources: `outputs/clustering_feature_summary.csv`, `k_selection.csv`, `cluster_p
 | This document's group 5 sections, cluster names and actions | Wrote the Work Done rows and the clustering Results subsection from the saved outputs, and proposed the cluster names and actions | Every figure traced to an output file; names and actions approved by the author; reviewed in `git diff` |
 | `sql/04_modelling.sql` steps 10 and 11 and the group 6 notebook cells | Wrote the invoice-based inputs and every sensitivity rerun, comparing each on the same customers; ran them on a small made-up table before the author ran them | The author ran the notebook from a restarted kernel; the input checks passed |
 | This document's group 6 rows | Wrote the Work Done rows and the sensitivity rows from the saved outputs | Every figure traced to an output file; reviewed by the author in `git diff` |
+| This document's closing sections | Wrote the Decision update, the CRM interpretation, the Model subsection, Validity, What the Results Do Not Show and Phase Outcome from the results above | Every figure traced to an output file or an earlier section; reviewed by the author in `git diff` |
 
 ---
 
@@ -210,24 +232,26 @@ Sources: `outputs/clustering_feature_summary.csv`, `k_selection.csv`, `cluster_p
 
 Proceed only when:
 
-- [ ] Methods run as selected in Phase 3, with inputs reconciled to Phase 2
-- [ ] Library results checked by a manual calculation or a second method
-- [ ] Effect sizes reported with confidence intervals, not p-values alone
-- [ ] Practical significance stated against the threshold set in advance
-- [ ] Multiple comparisons handled: primary comparison fixed in advance, others marked exploratory or corrected
-- [ ] No split or filter on a variable measured after assignment (experiments)
-- [ ] Predictive inputs were known before the outcome; performance measured on held-out data (predictive models)
-- [ ] Random seeds set for every random step
-- [ ] Robustness and sensitivity checks reported whatever their result
-- [ ] Assumption register updated; validity limits and what the results do not show documented
-- [ ] Findings supported by evidence, with business implications explained and ready for stakeholder communication
-- [ ] Methods Explained filled in for every method, rule or definition used in this phase
-- [ ] README updated: Progress, Reproducibility steps and Documentation table
-- [ ] AI Assistance filled in: what each AI tool did and how it was checked (Principle 9)
-- [ ] `python3 tools/check_phase.py 4` passes (includes every notebook run from a fresh kernel)
+- [x] Methods run as selected in Phase 3, with inputs reconciled to Phase 2
+- [x] Library results checked by a manual calculation or a second method
+- [x] Effect sizes reported with confidence intervals, not p-values alone — rates carry Wilson intervals; model outputs are MAP point estimates, recorded under Validity, with the sensitivity checks as their range
+- [x] Practical significance stated against the threshold set in advance
+- [x] Multiple comparisons handled: primary comparison fixed in advance, others marked exploratory or corrected
+- [x] No split or filter on a variable measured after assignment (experiments) — not applicable: observational data
+- [x] Predictive inputs were known before the outcome; performance measured on held-out data (predictive models)
+- [x] Random seeds set for every random step
+- [x] Robustness and sensitivity checks reported whatever their result
+- [x] Assumption register updated; validity limits and what the results do not show documented
+- [x] Findings supported by evidence, with business implications explained and ready for stakeholder communication
+- [x] Methods Explained filled in for every method, rule or definition used in this phase
+- [x] README updated: Progress, Reproducibility steps and Documentation table
+- [x] AI Assistance filled in: what each AI tool did and how it was checked (Principle 9)
+- [x] `python3 tools/check_phase.py 4` passes (includes every notebook run from a fresh kernel)
 
 ---
 
 # Phase Outcome
 
 <!-- Two to four sentences: the decision, how firmly the checks support it, and what Phase 5 reports. -->
+
+MBG/NBD passed its holdout check, so P(alive), customer value and revenue at risk come from the model: £242,647.85 of the past year's revenue, 3.04%, sits with customers who are probably no longer active, rising to as much as £330,813.46 under the sensitivity checks, and most of it sits with lower-risk customers rather than a short high-risk list. Every rule-based decision (pass mark, Gamma-Gamma check, chosen k) held in every sensitivity check. Phase 5 reports revenue at risk with that range, the protect, win-back and onboarding actions by segment and cluster, and the limits above.

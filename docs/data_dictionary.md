@@ -43,6 +43,18 @@ Phase 2 tables, built by `notebooks/03_business_analysis.ipynb` with `sql/02_bus
 - `inactivity_thresholds`: T at the 75th, 90th and 95th percentiles of the median gaps, in whole days.
 - `customer_inactivity`: one row per customer and threshold: recency, segment, cohort, repeat flag, T and the inactive flag.
 
+Phase 4 tables, built by `notebooks/04_modelling.ipynb` with `sql/04_modelling.sql` (they hold Customer IDs and stay in the database):
+
+- `model_periods`: calibration start and end (10 June 2011, the observation date), holdout end (the reference date) and holdout length (183 days).
+- `model_calibration`: one row per customer first seen in the calibration period (4,935): frequency (repeat purchases), recency and T in days, holdout purchases, warm-up and largest-customer flags.
+- `model_full`: one row per customer (5,839): frequency, recency and T to the reference date, segment, inactive flag at T, net revenue in the RFM window and the grid-population flag.
+- `customer_model_scores`: P(alive) under MBG/NBD and BG/NBD, and expected purchases over 26 weeks, per customer.
+- `customer_order_values`: repeat purchases and average repeat order value, for the calibration period and the full period.
+- `customer_value`: expected order value and customer value over 26 weeks, per customer.
+- `value_risk_grid`: one row per grid customer (4,247): net revenue in the RFM window, P(alive), risk, high-risk and high-value flags, revenue at risk.
+- `clustering_features`: purchases, average order value, recency and tenure for the grid customers, with net revenue and segment.
+- `invoice_purchases`, `invoice_model_calibration`, `invoice_model_full`: the invoice-based sensitivity check's purchases and model inputs.
+
 ---
 
 # Variable Dictionary
@@ -145,3 +157,4 @@ None.
 | 2026-12-05 | RFM tables added to Dataset Summary | RFM segments (Phase 2, group 2) |
 | 2026-12-05 | `cohort_cells` added to Dataset Summary | Cohort retention (Phase 2, group 3) |
 | 2026-12-05 | Inactivity tables added to Dataset Summary | Inactivity (Phase 2, group 4) |
+| 2026-12-05 | Phase 4 tables added to Dataset Summary | Purchase and spend models, grid, clustering and sensitivity checks (Phase 4) |
