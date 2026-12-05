@@ -13,10 +13,10 @@
 | Industry | E-commerce |
 | Analytics Domain | CRM Analytics |
 | Project Type | Portfolio Project |
-| Status | Phase 1 complete |
+| Status | Phase 2 complete |
 | Author | Taofeek Salami |
 | Date Created | 2026-12-04 |
-| Last Updated | 2026-12-04 |
+| Last Updated | 2026-12-05 |
 
 ---
 
@@ -70,6 +70,9 @@ Set before any outcome data was examined.
 | Purchase | A customer-day with at least one valid product line. A cancellation invoice is never a purchase, and a day with only non-product lines is not a purchase. Sensitivity check: purchases counted as non-cancelled invoices (Phase 4) | One basket split across invoices on the same day is one buying occasion; counting invoices would inflate frequency and create gaps of 0 days between purchases |
 | Net customer revenue | Valid product-line revenue minus the value of cancellation lines on product codes that are not flagged `overlap_copy`, `duplicate_copy` or `reversed`, both in the window the metric uses, each cancellation counted on its own date. Customers with zero or negative net revenue are flagged, not removed | Matches what finance would recognise as a customer's revenue. Phase 1 checks how many cancellations match an earlier purchase by the same customer, since some may cancel orders placed before the data starts |
 | Order value | Gross valid product-line revenue in one purchase (customer-day); used only as the Gamma-Gamma input | Gamma-Gamma models positive spend per purchase; cancellations dated days later cannot be assigned to one purchase |
+| Repeat customer rate | Customers with 2 or more purchases in the window ÷ customers with at least 1 purchase in the window, reported for the full period and for the RFM window, with a 95% Wilson interval | The simplest measure of whether customers come back; two windows show the whole history and the current year without blending them |
+| Revenue per customer | Net customer revenue in the window ÷ customers with at least 1 purchase in the window, for the full period and the RFM window | Puts revenue on a per-customer basis so periods with different customer counts can be compared |
+| Average purchase value (monthly) | Valid product-line revenue on lines with a Customer ID in the month ÷ purchases in the month. Named apart from Order value, which is the Gamma-Gamma input | A monthly spend-per-visit trend for the KPI baseline; a separate name stops it being read as the model's Order value |
 | Copies | Lines flagged in the clean layer as `overlap_copy` (the 2009-2010 sheet's lines dated 1 to 9 December 2010, which the 2010-2011 sheet also holds) or `duplicate_copy` (each extra copy of a line repeated exactly, every column identical, within one sheet) are left out of every count and total | Added after the Phase 1 quality checks (cleaning log, 4 December 2026): keeping them would count the same lines twice. Whether exact repeats within a sheet are export repeats or genuine second scans cannot be shown from the data; treating them as repeats is a judgement |
 | Reversed purchases | Each cancellation line is paired with the most recent unpaired purchase line from the same customer, dated no later than the cancellation, with the same stock code, the same quantity (cancelled quantity = −purchased quantity) and the same price to a tenth of a penny. Both lines are flagged `reversed` and left out of purchases, order value and net customer revenue. Cancellations without such a match are not paired and reduce net customer revenue as before | Added after the Phase 1 quality checks, before any RFM, retention, T or model figure was computed: a fully cancelled order would otherwise count as a purchase and give an order value with no sale behind it (the largest, 80,995 units, would be an order value of about £168,000). The same-price condition was added in revision 1.3: a matching price is the strongest evidence in the data that a cancellation reverses that exact line |
 | Non-product revenue | Kept out of net customer revenue and order value; reported as its own line in business totals | It is not spend on goods, but leaving it out silently would understate the business totals |
@@ -386,7 +389,7 @@ This table is the Phase 0 snapshot. Validation results are tracked in [docs/assu
 
 - [x] Phase 0 — Scoping & Project Setup
 - [x] Phase 1 — Data Loading, Cleaning & Exploration
-- [ ] Phase 2 — Business Analysis
+- [x] Phase 2 — Business Analysis
 - [ ] Phase 3 — Analytical Method Selection
 - [ ] Phase 4 — Advanced Analytics & Modelling
 - [ ] Phase 5 — Reporting, Communication & Publication
@@ -419,3 +422,4 @@ Confirmed in `notebooks/02_cleaning_eda.ipynb` (4 December 2026):
 | 2026-12-04 | 1.1 | Phase 0 scoping: business question, scope, metric definitions and Analysis Rules (committed in four groups before the data file was opened), assumptions A-001 to A-009. |
 | 2026-12-04 | 1.2 | Analysis Rules: Copies and Reversed purchases added; Valid product line and Net customer revenue now leave out copies and reversed pairs. Changed after the Phase 1 quality checks found the two sheets overlapping on 1 to 9 December 2010, exact repeats within a sheet, and fully cancelled orders counting as purchases; no RFM, retention, T or model figure had been computed. |
 | 2026-12-04 | 1.3 | Analysis Rules → Reversed purchases: pairs must also have the same price. Changed after the Phase 1 price check found 218 of 6,228 pairs with different prices on their two lines (net £55,582.66); no RFM, retention, T or model figure had been computed. |
+| 2026-12-05 | 1.4 | Analysis Rules: Repeat customer rate, Revenue per customer and Average purchase value (monthly) added for the Phase 2 KPI baseline, before any Phase 2 query was run. Phase 1 exploration had already shown lines by month and the spread of net revenue per customer; no repeat rate, RFM, retention, T or model figure had been computed. |

@@ -1,0 +1,4 @@
+percentile,t_days,customers_with_gaps
+75,160,3755
+90,281,3755
+95,363,3755

@@ -13,7 +13,7 @@ Reference for every column in the project tables. Updated whenever a variable is
 | Version | SHA-256 `bcbe73b35f5b7babf197fb0cb983a11f5d9ff929078d4aa53d171b1f2df2e980` |
 | Extraction Date | 29 October 2026 (download) |
 | Currency / Units | Pounds sterling according to the documentation (A-002); quantities in units |
-| Last Updated | 2026-12-04 |
+| Last Updated | 2026-12-05 |
 
 ---
 
@@ -26,6 +26,22 @@ Three tables in `data/processed/online_retail.duckdb`, built by `notebooks/01_da
 - `customers`: one row per customer with at least one valid purchase, 5,839 rows.
 
 A supporting table, `reversed_pair_lines`, lists the two lines of each reversed pair.
+
+Phase 2 tables, built by `notebooks/03_business_analysis.ipynb` with `sql/02_business_analysis.sql` (they hold Customer IDs and stay in the database):
+
+- `analysis_dates`: one row; first and last invoice dates, the reference date (10 December 2011) and the RFM window start (10 December 2010).
+- `purchase_days`: one row per purchase (customer-day with a valid product line) and its gross value, 32,717 rows.
+- `cancellation_days`: counted cancellations per customer-day, negative values.
+- `time_windows`: the full period and the RFM window, each with a start date and an exclusive end date.
+- `customer_window_revenue`: one row per customer and window for customers with a purchase in the window: purchases, gross revenue, cancelled value and net revenue.
+- `window_orphan_cancellations`: per window, cancellations by customers with no purchase in that window.
+- `rfm_base`: one row per customer with a purchase in the RFM window: recency in days (full history), frequency and monetary value in the window, 4,250 rows.
+- `rfm_cutoffs`: the 20th, 40th, 60th and 80th percentile cut-offs for recency and monetary value.
+- `customer_rfm`: one row per customer (5,839): recency in days, frequency, monetary value, R, F, M and FM scores (empty for Lapsed) and segment.
+- `cohort_cells`: one row per cohort and month since first purchase that the whole cohort has reached: cohort, warm-up flag, cohort size, months observed and active customers.
+- `customer_median_gaps`: one row per repeat customer with a gap starting before 10 June 2011: number of such gaps and their median in days, 3,755 rows.
+- `inactivity_thresholds`: T at the 75th, 90th and 95th percentiles of the median gaps, in whole days.
+- `customer_inactivity`: one row per customer and threshold: recency, segment, cohort, repeat flag, T and the inactive flag.
 
 ---
 
@@ -125,3 +141,7 @@ None.
 | Date | Change | Reason |
 |------|--------|--------|
 | 2026-12-04 | Dictionary created for `clean_lines` and `customers` | Phase 1 clean layer |
+| 2026-12-05 | Phase 2 tables added to Dataset Summary | KPI baseline and concentration (Phase 2, group 1) |
+| 2026-12-05 | RFM tables added to Dataset Summary | RFM segments (Phase 2, group 2) |
+| 2026-12-05 | `cohort_cells` added to Dataset Summary | Cohort retention (Phase 2, group 3) |
+| 2026-12-05 | Inactivity tables added to Dataset Summary | Inactivity (Phase 2, group 4) |
