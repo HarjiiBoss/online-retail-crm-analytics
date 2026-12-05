@@ -1,0 +1,9 @@
+check,main,sensitivity,measure,same_decision,relative_change
+Invoice-based purchases: holdout pass mark,0.983334,0.950788,total predicted / actual,True,-0.033098
+Invoice-based purchases: revenue at risk,242647.85,330813.46,GBP,,0.363348
+Without warm-up customers: revenue at risk (same customers),155997.97,200131.45,GBP,,0.282911
+Without largest customers: Champions share of RFM-window revenue,0.675635,0.547227,share,,-0.190054
+Without largest customers: chosen k,3.0,3.0,k,True,0.0
+Without largest customers: Gamma-Gamma check (Pearson r),0.132175,0.02545,r,True,-0.807454
+Without largest customers: customer value of the other customers,3203145.19,3163294.67,GBP,,-0.012441
+Without largest customers: revenue at risk of the other customers,215718.03,230854.88,GBP,,0.07017

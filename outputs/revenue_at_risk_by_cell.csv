@@ -1,0 +1,5 @@
+cell,customers,rfm_net_revenue,revenue_at_risk,mean_p_alive,share_of_revenue_at_risk,at_risk_share_of_cell_revenue,below_minimum_size
+"high value, high risk",9,29285.35,24353.2,0.181595,0.100364,0.831583,True
+"high value, lower risk",841,5834454.94,98834.53,0.975623,0.407317,0.01694,False
+"other value, high risk",28,11608.38,8810.9,0.245005,0.036311,0.759012,True
+"other value, lower risk",3369,2099162.47,110649.22,0.934583,0.456007,0.052711,False

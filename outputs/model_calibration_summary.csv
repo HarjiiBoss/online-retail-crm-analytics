@@ -1,0 +1,2 @@
+customers,calibration_purchases,holdout_purchases,one_time_in_calibration,min_T,max_T,recency_above_T,holdout_days,all_holdout_purchases
+4935,23206.0,7720.0,1608,1,556,0,183,9511

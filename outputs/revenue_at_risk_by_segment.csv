@@ -1,0 +1,8 @@
+segment,customers,high_risk_customers,rfm_net_revenue,revenue_at_risk,mean_p_alive,share_of_revenue_at_risk,at_risk_share_of_segment_revenue,below_minimum_size
+Champions,993,0,5386710.49,51237.13,0.984632,0.211158,0.009512,False
+Loyal,285,0,764460.91,23924.83,0.970393,0.098599,0.031296,False
+Potential loyalists,582,0,348630.09,10900.97,0.968809,0.044925,0.031268,False
+"Recent, low value",132,0,19076.12,755.1,0.960405,0.003112,0.039584,False
+Need attention,557,0,278144.89,11690.86,0.956483,0.04818,0.042032,False
+At risk (high value),224,9,486098.26,67808.32,0.880736,0.279452,0.139495,False
+Hibernating,1474,28,691390.38,76330.64,0.883742,0.314574,0.110402,False

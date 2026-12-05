@@ -1,0 +1,7 @@
+model,customer_group,customers,mean_p_alive,median_p_alive,below_half,below_half_rate,ci_low,ci_high
+MBG/NBD,all customers,5839,0.880006,0.938656,217,0.037164,0.032608,0.042328
+MBG/NBD,one-time customers,1667,0.865186,0.851224,0,0.0,0.0,0.002299
+MBG/NBD,repeat customers,4172,0.885928,0.962272,217,0.052013,0.045678,0.059173
+BG/NBD,all customers,5839,0.911289,0.974594,253,0.043329,0.038401,0.048859
+BG/NBD,one-time customers,1667,1.0,1.0,0,0.0,0.0,0.002299
+BG/NBD,repeat customers,4172,0.875843,0.9539,253,0.060642,0.053796,0.068297

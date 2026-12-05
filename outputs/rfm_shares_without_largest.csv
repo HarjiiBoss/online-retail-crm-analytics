@@ -1,0 +1,9 @@
+segment,share_main,share_without_largest
+Champions,0.675635,0.547227
+Loyal,0.095883,0.126725
+Potential loyalists,0.043727,0.064036
+"Recent, low value",0.002393,0.003504
+Need attention,0.034887,0.05109
+At risk (high value),0.060969,0.088012
+Hibernating,0.086506,0.119406
+Lapsed,0.0,0.0

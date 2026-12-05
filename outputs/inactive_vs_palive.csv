@@ -1,0 +1,5 @@
+inactive_t90,p_alive_below_half,customers,mean_p_alive
+False,False,3968,0.949795
+False,True,11,0.220355
+True,False,1654,0.794725
+True,True,206,0.255676

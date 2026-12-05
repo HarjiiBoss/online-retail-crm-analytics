@@ -1,0 +1,4 @@
+cluster,customers,median_purchases,median_average_order_value,median_recency_days,median_tenure_days,rfm_net_revenue,customer_share,revenue_share,mean_p_alive,revenue_at_risk
+1,1811,4.0,346.89,26.0,657.0,6503863.67,0.426419,0.815581,0.972323,121484.86
+2,1409,2.0,274.16,37.0,127.0,1079165.49,0.331764,0.135327,0.948281,54582.36
+3,1027,1.0,213.7,235.0,487.0,391481.98,0.241818,0.049092,0.857449,66580.62

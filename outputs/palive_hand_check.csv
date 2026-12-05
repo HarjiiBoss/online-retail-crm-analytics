@@ -1,0 +1,4 @@
+customer,x,t_x,T,library,by_hand,difference
+first one-time buyer,0,0,128,0.926564,0.926564,0.0
+first at median repeat frequency,3,190,256,0.946426,0.946426,0.0
+first at most repeat purchases,164,555,556,0.998369,0.998369,0.0
