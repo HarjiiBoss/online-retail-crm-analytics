@@ -1,0 +1,9 @@
+,value
+customers_in_table,5839.0
+ids_without_a_valid_purchase,103.0
+warm_up_customers,1691.0
+largest_customers,59.0
+largest_customer_threshold,26626.8
+largest_customers_revenue_share,0.3122
+customers_zero_or_negative_net_revenue,7.0
+one_purchase_customers,1667.0

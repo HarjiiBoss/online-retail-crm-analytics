@@ -13,7 +13,7 @@
 | Industry | E-commerce |
 | Analytics Domain | CRM Analytics |
 | Project Type | Portfolio Project |
-| Status | Phase 0 complete |
+| Status | Phase 1 complete |
 | Author | Taofeek Salami |
 | Date Created | 2026-12-04 |
 | Last Updated | 2026-12-04 |
@@ -66,10 +66,12 @@ Set before any outcome data was examined.
 | Duplicate lines | Exact duplicate lines (every column identical) are counted in Phase 1, and the decision to keep or remove them is logged in the cleaning log with its reason | They change revenue and line counts, and whether they are real repeats or export errors cannot be decided before the data is seen |
 | Customer population | A customer is a Customer ID. Rows without a Customer ID are kept in business-level totals, left out of every customer-level analysis, and their share of rows and of revenue is reported | A row without an ID cannot be linked to a customer's history; reporting its share shows how much of the business the customer analysis covers. Treating each such invoice as its own customer would invent one-time buyers |
 | Customer country | The country of the customer's first purchase; customers recorded in more than one country are counted in Phase 1 | Country is descriptive only and no rule depends on it; a fixed rule avoids choosing after seeing the data |
-| Valid product line | Quantity above 0, price above 0, on an invoice that is not a cancellation, with a stock code that is a product. Codes that are not products are identified in Phase 1 from the stock code and description, listed in the cleaning log and flagged | Purchases and order values describe goods bought; fees, postage and adjustments are not buying behaviour |
+| Valid product line | Quantity above 0, price above 0, on an invoice that is not a cancellation, with a stock code that is a product. Codes that are not products are identified in Phase 1 from the stock code and description, listed in the cleaning log and flagged. Lines flagged `overlap_copy`, `duplicate_copy` or `reversed` are not valid product lines (see Copies and Reversed purchases) | Purchases and order values describe goods bought; fees, postage and adjustments are not buying behaviour |
 | Purchase | A customer-day with at least one valid product line. A cancellation invoice is never a purchase, and a day with only non-product lines is not a purchase. Sensitivity check: purchases counted as non-cancelled invoices (Phase 4) | One basket split across invoices on the same day is one buying occasion; counting invoices would inflate frequency and create gaps of 0 days between purchases |
-| Net customer revenue | Valid product-line revenue minus the value of cancellation lines on product codes, both in the window the metric uses, each cancellation counted on its own date. Customers with zero or negative net revenue are flagged, not removed | Matches what finance would recognise as a customer's revenue. Phase 1 checks how many cancellations match an earlier purchase by the same customer, since some may cancel orders placed before the data starts |
+| Net customer revenue | Valid product-line revenue minus the value of cancellation lines on product codes that are not flagged `overlap_copy`, `duplicate_copy` or `reversed`, both in the window the metric uses, each cancellation counted on its own date. Customers with zero or negative net revenue are flagged, not removed | Matches what finance would recognise as a customer's revenue. Phase 1 checks how many cancellations match an earlier purchase by the same customer, since some may cancel orders placed before the data starts |
 | Order value | Gross valid product-line revenue in one purchase (customer-day); used only as the Gamma-Gamma input | Gamma-Gamma models positive spend per purchase; cancellations dated days later cannot be assigned to one purchase |
+| Copies | Lines flagged in the clean layer as `overlap_copy` (the 2009-2010 sheet's lines dated 1 to 9 December 2010, which the 2010-2011 sheet also holds) or `duplicate_copy` (each extra copy of a line repeated exactly, every column identical, within one sheet) are left out of every count and total | Added after the Phase 1 quality checks (cleaning log, 4 December 2026): keeping them would count the same lines twice. Whether exact repeats within a sheet are export repeats or genuine second scans cannot be shown from the data; treating them as repeats is a judgement |
+| Reversed purchases | Each cancellation line is paired with the most recent unpaired purchase line from the same customer, dated no later than the cancellation, with the same stock code, the same quantity (cancelled quantity = −purchased quantity) and the same price to a tenth of a penny. Both lines are flagged `reversed` and left out of purchases, order value and net customer revenue. Cancellations without such a match are not paired and reduce net customer revenue as before | Added after the Phase 1 quality checks, before any RFM, retention, T or model figure was computed: a fully cancelled order would otherwise count as a purchase and give an order value with no sale behind it (the largest, 80,995 units, would be an order value of about £168,000). The same-price condition was added in revision 1.3: a matching price is the strongest evidence in the data that a cancellation reverses that exact line |
 | Non-product revenue | Kept out of net customer revenue and order value; reported as its own line in business totals | It is not spend on goods, but leaving it out silently would understate the business totals |
 | Reference date | The day after the last invoice date in the data (10 December 2011 on the documented range). Recency in days = reference date − date of last purchase, from the full history | Written as a rule so it holds if Phase 1 finds a different last day; a purchase on the last day has a recency of 1 |
 | RFM window | Frequency and monetary value over the 365 days ending on the last invoice date (reference date − 365 to reference date − 1). Customers with no purchase in that window form their own group in the segment map | An annual window describes the current relationship and keeps monetary value comparable between customers; old and current behaviour are not blended |
@@ -383,7 +385,7 @@ This table is the Phase 0 snapshot. Validation results are tracked in [docs/assu
 # Planned Workflow
 
 - [x] Phase 0 — Scoping & Project Setup
-- [ ] Phase 1 — Data Loading, Cleaning & Exploration
+- [x] Phase 1 — Data Loading, Cleaning & Exploration
 - [ ] Phase 2 — Business Analysis
 - [ ] Phase 3 — Analytical Method Selection
 - [ ] Phase 4 — Advanced Analytics & Modelling
@@ -393,7 +395,19 @@ This table is the Phase 0 snapshot. Validation results are tracked in [docs/assu
 
 # Project Notes
 
-Nothing has been confirmed from the data yet. Facts confirmed in Phase 1 are added here, with where they were confirmed.
+Confirmed in `notebooks/01_data_loading.ipynb` (4 December 2026):
+
+- The file matches its recorded checksum. It has two sheets, Year 2009-2010 (525,461 lines) and Year 2010-2011 (541,910 lines), 1,067,371 in total, as documented.
+- Both sheets have the same eight headers. Three differ from the names on the UCI page: `Invoice` (InvoiceNo), `Price` (UnitPrice) and `Customer ID` (CustomerID).
+- Every InvoiceDate value arrived as an Excel date; none arrived as text.
+- Customer ID is empty on 243,007 lines; every other value arrived as a whole number.
+
+Confirmed in `notebooks/02_cleaning_eda.ipynb` (4 December 2026):
+
+- Every InvoiceDate parses with the explicit format; the range is 1 December 2009 to 9 December 2011, as documented, and all 31 days of the month appear.
+- The two sheets hold identical lines for 1 to 9 December 2010 (22,523 lines each).
+- Invoice prefixes are "C" (cancellations) and "A" (six bad-debt adjustments, not mentioned in the documentation).
+- 5,839 customers have at least one valid purchase; the clean layer reconciles with the raw layer on lines, invoices, customers, countries, revenue and dates.
 
 ---
 
@@ -403,3 +417,5 @@ Nothing has been confirmed from the data yet. Facts confirmed in Phase 1 are add
 |------|---------|---------|
 | 2026-12-04 | 1.0 | Initial project charter created. |
 | 2026-12-04 | 1.1 | Phase 0 scoping: business question, scope, metric definitions and Analysis Rules (committed in four groups before the data file was opened), assumptions A-001 to A-009. |
+| 2026-12-04 | 1.2 | Analysis Rules: Copies and Reversed purchases added; Valid product line and Net customer revenue now leave out copies and reversed pairs. Changed after the Phase 1 quality checks found the two sheets overlapping on 1 to 9 December 2010, exact repeats within a sheet, and fully cancelled orders counting as purchases; no RFM, retention, T or model figure had been computed. |
+| 2026-12-04 | 1.3 | Analysis Rules → Reversed purchases: pairs must also have the same price. Changed after the Phase 1 price check found 218 of 6,228 pairs with different prices on their two lines (net £55,582.66); no RFM, retention, T or model figure had been computed. |

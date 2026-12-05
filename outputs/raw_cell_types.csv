@@ -1,0 +1,15 @@
+column_name,arrived_as,rows
+country,str,1067371
+customer_id,int,824364
+customer_id,NoneType,243007
+description,str,1062985
+description,NoneType,4382
+description,int,4
+invoice,int,1047871
+invoice,str,19500
+invoicedate,datetime,1067371
+price,float,1057347
+price,int,10024
+quantity,int,1067371
+stockcode,int,932385
+stockcode,str,134986

@@ -1,0 +1,9 @@
+check,value
+lines,1067371
+dates failed to parse,0
+first date,2009-12-01
+last date,2011-12-09
+distinct days of month,31
+share of lines on day 13 to 31,0.5773
+invoices checked for order,45330
+invoices dated before a lower number,6

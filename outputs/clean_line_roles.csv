@@ -1,0 +1,14 @@
+line_role,customer,lines,revenue
+1 overlap copy,no Customer ID,7720,72865.1
+1 overlap copy,with Customer ID,14803,304623.35
+2 duplicate copy,no Customer ID,136,550.67
+2 duplicate copy,with Customer ID,11676,53677.75
+3 reversed pair,with Customer ID,12046,0.0
+4 not a product,no Customer ID,2160,-3263.95
+4 not a product,with Customer ID,3641,-68601.42
+5 valid product line,no Customer ID,226761,2575278.9
+5 valid product line,with Customer ID,770573,16521778.96
+6 counted cancellation,no Customer ID,328,-6472.54
+6 counted cancellation,with Customer ID,11564,-163186.25
+7 other,no Customer ID,5902,0.0
+7 other,with Customer ID,61,0.0

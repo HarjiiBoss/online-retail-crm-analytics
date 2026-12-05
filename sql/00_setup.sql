@@ -7,112 +7,45 @@ Date Created : 2026-12-04
 Last Updated : 2026-12-04
 
 Phase        : Phase 0 - Scoping & Project Setup
-Purpose      : Create the database or dataset and any required tables.
+Purpose      : Check that the DuckDB database holds the expected tables.
 Status       : Draft
 
 Business Question
 -----------------
-To be defined in Phase 0
+Which customers should the CRM team protect, win back or leave alone, and how
+much of the revenue base sits with customers who are probably no longer active?
 
 Notes
 -----
-- Describe the purpose of this script.
-- Document important assumptions.
-- Record dependencies where applicable.
+- Engine: DuckDB. There is no server and no USE statement: the database is the
+  file data/processed/online_retail.duckdb, created by
+  notebooks/01_data_loading.ipynb (raw_lines) and filled by
+  notebooks/02_cleaning_eda.ipynb with sql/01_data_preparation.sql
+  (clean_lines, reversed_pair_lines, customers).
+- The file is not committed (it holds every row of the data); rebuild it by
+  running the two notebooks in order.
+- This script only reads. Run it from the project folder with the DuckDB
+  command line (duckdb data/processed/online_retail.duckdb < sql/00_setup.sql)
+  or paste the queries into a notebook cell.
 
 ===============================================================================
 */
 
 -- =============================================================================
--- Environment / Database
+-- 1. Which tables does the database hold?
 -- =============================================================================
-
--- Example:
--- USE database_name;
-
--- =============================================================================
--- Section 1 — Data Preparation
--- =============================================================================
-
--- Purpose:
--- Describe what this section accomplishes.
-
--- SQL goes here.
-
-
+SELECT table_name
+FROM information_schema.tables
+WHERE table_schema = 'main'
+ORDER BY table_name;
 
 -- =============================================================================
--- Section 2 — Analysis
+-- 2. Do the main tables hold the expected number of rows?
+--    raw_lines and clean_lines: every line of the file (1,067,371 documented).
+--    customers: one row per customer with at least one valid purchase.
 -- =============================================================================
-
--- Purpose:
--- Describe the analytical objective.
-
--- SQL goes here.
-
-
-
--- =============================================================================
--- Section 3 — Validation
--- =============================================================================
-
--- Purpose:
--- Verify intermediate or final outputs.
-
--- Examples:
--- • Row counts
--- • Duplicate checks
--- • Missing values
--- • KPI reconciliation
-
--- SQL goes here.
-
-
-
--- =============================================================================
--- Section 4 — Output
--- =============================================================================
-
--- Purpose:
--- Produce the final result used for reporting, dashboards, or downstream analysis.
-
--- SQL goes here.
-
-
-
--- =============================================================================
--- Assumptions
--- =============================================================================
-
--- •
--- •
--- •
-
-
-
--- =============================================================================
--- Limitations
--- =============================================================================
-
--- •
--- •
--- •
-
-
-
--- =============================================================================
--- Related Documentation
--- =============================================================================
-
--- README.md
--- PROJECT_INFO.md
--- docs/phase_00_setup.md
--- docs/data_dictionary.md
--- docs/assumption_register.md
--- docs/cleaning_log.md
-
-/*
-===============================================================================
-End of Script
-===============================================================================
-*/
+SELECT 'raw_lines'   AS table_name, COUNT(*) AS row_count FROM raw_lines
+UNION ALL
+SELECT 'clean_lines', COUNT(*) FROM clean_lines
+UNION ALL
+SELECT 'customers',   COUNT(*) FROM customers;

@@ -2,28 +2,30 @@
 
 Reference for every column in the project tables. Updated whenever a variable is added or changed.
 
-<!-- Create during Phase 1. Delete any section that does not apply and say why in one line (for example, "None. The data contains no dates"). -->
-
----
-
 # Dataset Information
 
 | Field | Value |
 |--------|-------|
 | Project | Online Retail CRM Analytics: Segmentation, Retention & Customer Value |
-| Dataset | |
-| Source | |
-| Owner | |
-| Version | <!-- File checksum or extract identifier --> |
-| Extraction Date | |
-| Currency / Units | <!-- As recorded in the source --> |
+| Dataset | UCI Online Retail II, `online_retail_II.xlsx` |
+| Source | [UCI Machine Learning Repository, dataset 502](https://archive.ics.uci.edu/dataset/502/online+retail+ii) |
+| Owner | UCI Machine Learning Repository (CC BY 4.0) |
+| Version | SHA-256 `bcbe73b35f5b7babf197fb0cb983a11f5d9ff929078d4aa53d171b1f2df2e980` |
+| Extraction Date | 29 October 2026 (download) |
+| Currency / Units | Pounds sterling according to the documentation (A-002); quantities in units |
 | Last Updated | 2026-12-04 |
 
 ---
 
 # Dataset Summary
 
-<!-- What one row represents, how many rows, and which table later phases use. -->
+Three tables in `data/processed/online_retail.duckdb`, built by `notebooks/01_data_loading.ipynb` and `notebooks/02_cleaning_eda.ipynb` with `sql/01_data_preparation.sql`:
+
+- `raw_lines`: one row per invoice line as read from the file, every value as text, 1,067,371 rows.
+- `clean_lines`: the same 1,067,371 rows, typed and flagged. Later phases read this table.
+- `customers`: one row per customer with at least one valid purchase, 5,839 rows.
+
+A supporting table, `reversed_pair_lines`, lists the two lines of each reversed pair.
 
 ---
 
@@ -31,7 +33,17 @@ Reference for every column in the project tables. Updated whenever a variable is
 
 | Variable | Data Type | Business Meaning | Valid Values / Units | Missingness | Cleaning Decisions | Notes |
 |----------|-----------|------------------|----------------------|-------------|--------------------|------|
-| | | | | | | |
+| `source_sheet` | VARCHAR | Sheet of the source file | Year 2009-2010, Year 2010-2011 | None | — | Added at load |
+| `source_row` | BIGINT | Excel row number in its sheet | 2 onwards | None | — | Added at load; with `source_sheet`, identifies a line |
+| `invoice` | VARCHAR | Invoice number (source: Invoice; UCI: InvoiceNo) | Six digits, or "C" or "A" plus six digits | None | — | — |
+| `stock_code` | VARCHAR | Product code (source: StockCode) | Five digits, five digits plus letters, or a listed other code | None | Trimmed of spaces | Non-product codes listed in the cleaning log |
+| `description` | VARCHAR | Product name | Text | 4,382 lines | Kept as missing | Not used in any metric |
+| `quantity` | BIGINT | Units on the line | Negative on cancellations | None | Typed | — |
+| `invoice_ts` | TIMESTAMP | Date and time of the invoice (source: InvoiceDate) | 2009-12-01 07:45 to 2011-12-09 12:50 | None | Parsed with an explicit format | — |
+| `invoice_date` | DATE | Calendar date of `invoice_ts` | — | None | — | A purchase is a customer-day |
+| `price` | DOUBLE | Price per unit (source: Price; UCI: UnitPrice) | GBP | None | Typed | Zero on 6,151 product lines |
+| `customer_id` | BIGINT | Customer (source: Customer ID) | Five-digit number | 243,007 lines (22.77%) | Kept as missing | — |
+| `country` | VARCHAR | Customer's country on the line | 43 values | None | — | The customer table takes the first purchase's country |
 
 ---
 
@@ -39,7 +51,21 @@ Reference for every column in the project tables. Updated whenever a variable is
 
 | Variable | Data Type | Business Objective | Creation Logic | Interpretation | Assumptions | Limitations |
 |----------|-----------|--------------------|----------------|----------------|-------------|-------------|
-| | | | | | | |
+| `invoice_type` | VARCHAR | Separate sales from cancellations | "cancellation" if the invoice starts with C, "adjustment" if A, otherwise "sale" | — | The documented C prefix marks a cancellation | "A" is undocumented; all six are bad-debt adjustments |
+| `line_revenue` | DOUBLE | Value of the line | `quantity × price` | Negative on cancellations | Prices in GBP (A-002) | Revenue, not margin |
+| `missing_customer` | BOOLEAN | Mark lines that cannot be linked to a customer | `customer_id IS NULL` | — | — | — |
+| `non_product` | BOOLEAN | Mark codes that are not goods | Code on the cleaning-log list, or a `gift_0001_` code | — | — | — |
+| `overlap_copy` | BOOLEAN | Mark the second copy of 1 to 9 December 2010 | 2009-2010 sheet and `invoice_date` from 2010-12-01 to 2010-12-09 | — | The two copies are identical (checked) | — |
+| `duplicate_copy` | BOOLEAN | Mark exact repeats within a sheet | Row number above 1 within a group of identical lines, by sheet | — | Repeats are export repeats (a judgement) | — |
+| `reversed` | BOOLEAN | Mark purchases cancelled in full and their cancellations | Stack pairing per customer, code, quantity and price (to a tenth of a penny) | — | A-010 | Partial cancellations and cancellations at a different price are not paired |
+| `valid_product_line` | BOOLEAN | A line that counts as goods bought | Sale, product, quantity > 0, price > 0, not a copy, not reversed | Purchases, order values and revenue use these lines | — | — |
+| `counted_cancellation` | BOOLEAN | A cancellation subtracted in net customer revenue | Cancellation, product, not a copy, not reversed | — | — | — |
+| `customers.first_purchase`, `last_purchase` | DATE | Customer's first and last purchase | Min and max `invoice_date` of valid product lines | — | A-005 | Before December 2009 unknown |
+| `customers.purchases` | BIGINT | Buying occasions | Distinct `invoice_date` of valid product lines | Full period | A-004 | — |
+| `customers.gross_revenue_full`, `cancelled_value_full`, `net_revenue_full` | DOUBLE | Customer value over the full period | Sum of valid line revenue; sum of counted cancellations (negative); their total | GBP | — | Full period; windows are applied in later phases |
+| `customers.country` | VARCHAR | Customer's country | Country of the first valid product line | — | — | 13 customers have lines in two countries |
+| `customers.warm_up` | BOOLEAN | Customers who may predate the data | First purchase on or before 2010-02-28 | — | A-005 | — |
+| `customers.largest_customer` | BOOLEAN | Top 1% by net revenue | `net_revenue_full` at or above its 99th percentile (ties included) | 59 customers | — | — |
 
 ---
 
@@ -47,7 +73,8 @@ Reference for every column in the project tables. Updated whenever a variable is
 
 | Variable | Categories | Notes |
 |----------|------------|------|
-| | | |
+| `invoice_type` | sale, cancellation, adjustment | adjustment = the six "A" invoices |
+| `source_sheet` | Year 2009-2010, Year 2010-2011 | — |
 
 ---
 
@@ -55,20 +82,14 @@ Reference for every column in the project tables. Updated whenever a variable is
 
 | Variable | Format | Time Zone | Description |
 |----------|--------|-----------|-------------|
-| | | | |
+| `invoice_ts` | Timestamp, parsed from `%Y-%m-%d %H:%M:%S` | Not stated in the documentation; kept as recorded | Invoice date and time |
+| `invoice_date` | Date | As above | Calendar day of the invoice |
 
 ---
 
 # Target Variable
 
-| Field | Description |
-|--------|-------------|
-| Variable | |
-| Business Meaning | |
-| Positive Class | |
-| Negative Class | |
-| Class Balance | |
-| Notes | |
+None. The data records no outcome; inactivity and P(alive) are defined in PROJECT_INFO.md → Analysis Rules.
 
 ---
 
@@ -82,21 +103,20 @@ Defined in [PROJECT_INFO.md](../PROJECT_INFO.md) → Planned Success Metrics.
 
 Recorded in [cleaning_log.md](cleaning_log.md).
 
-<!-- One sentence summarising the main findings, with the detail left in the cleaning log. -->
+The two sheets overlap on 1 to 9 December 2010, exact repeats occur within each sheet, 63 stock codes fall outside the documented pattern and 22.77% of lines have no Customer ID; each is handled by a flag described in the cleaning log.
 
 ---
 
 # Variable Relationships
 
-<!-- Relationships between variables that affect interpretation, such as variables recorded after assignment. -->
+- `line_revenue` is negative on cancellations; net customer revenue subtracts only counted cancellations.
+- A reversed purchase and its cancellation always carry the same price; a cancellation priced differently from every matching purchase is not paired and reduces net customer revenue at its own value (A-010).
 
 ---
 
 # External Reference Tables
 
-| Table | Purpose | Source |
-|-------|---------|--------|
-| | | |
+None.
 
 ---
 
@@ -104,4 +124,4 @@ Recorded in [cleaning_log.md](cleaning_log.md).
 
 | Date | Change | Reason |
 |------|--------|--------|
-| | | |
+| 2026-12-04 | Dictionary created for `clean_lines` and `customers` | Phase 1 clean layer |

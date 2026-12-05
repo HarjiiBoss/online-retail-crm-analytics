@@ -4,7 +4,7 @@ CRM analysis of two years of UK online retail transactions: which customers to p
 
 Built with the Data Analysis Playbook v3.10.1.
 
-> **Status:** Phase 0 complete. Findings will be added when the project is complete.
+> **Status:** Phase 1 complete. Findings will be added when the project is complete.
 
 <!-- Add an Executive Summary section (key findings, business impact, recommendations) in Phase 5, once the analysis is finished. Until then the status line above is enough. -->
 
@@ -38,7 +38,7 @@ Full scoping (hypotheses, metric definitions, scope, risks and assumptions): [PR
 | Source | [UCI Machine Learning Repository: Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii). Chen, D. (2012). Online Retail II [Dataset]. [doi](https://doi.org/10.24432/C5CG6D) |
 | Contents | Invoice lines (invoice, stock code, description, quantity, date, price, customer ID, country) from a UK-based online retailer, December 2009 to December 2011, according to the documentation |
 | Licence | Creative Commons Attribution (CC BY) |
-| Size | One Excel file with two sheets |
+| Size | One Excel file with two sheets, 1,067,371 invoice lines |
 
 The data file is not stored in this repository; Reproducibility explains how to download and check it.
 
@@ -47,7 +47,7 @@ The data file is not stored in this repository; Reproducibility explains how to 
 # Progress
 
 - [x] Phase 0 — Scoping & Project Setup
-- [ ] Phase 1 — Data Loading, Cleaning & Exploration
+- [x] Phase 1 — Data Loading, Cleaning & Exploration
 - [ ] Phase 2 — Business Analysis
 - [ ] Phase 3 — Analytical Method Selection
 - [ ] Phase 4 — Advanced Analytics & Modelling
@@ -70,6 +70,9 @@ The data file is not stored in this repository; Reproducibility explains how to 
    ```bash
    cd data/raw && shasum -a 256 -c SHA256SUMS.txt && cd ../..
    ```
+
+4. Run `notebooks/01_data_loading.ipynb` from a restarted kernel. It checks the checksum and builds the raw layer, the table `raw_lines` in `data/processed/online_retail.duckdb` (a few minutes).
+5. Run `notebooks/02_cleaning_eda.ipynb` from a restarted kernel. It checks the dates and data quality, then runs `sql/01_data_preparation.sql` to build the clean layer (`clean_lines`) and the customer table (`customers`), and reconciles them with the raw layer. `sql/00_setup.sql` lists the tables and their row counts.
 
 Later steps are added as each phase is completed.
 
@@ -103,6 +106,7 @@ online-retail-crm-analytics/
 |----------|---------|
 | [PROJECT_INFO.md](PROJECT_INFO.md) | Project charter: question, metrics, decision rules, scope, risks |
 | [docs/phase_00_setup.md](docs/phase_00_setup.md) | Phase 0 record: setup, issues and exit checklist |
+| [docs/phase_01_data_preparation.md](docs/phase_01_data_preparation.md) | Phase 1 record: provenance, profiling, data quality, cleaning and reconciliation |
 | [docs/data_dictionary.md](docs/data_dictionary.md) | Definition of every column |
 | [docs/cleaning_log.md](docs/cleaning_log.md) | Every change between the raw and clean data |
 | [docs/project_glossary.md](docs/project_glossary.md) | Terms used in the project |

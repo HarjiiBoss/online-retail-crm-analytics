@@ -1,0 +1,11 @@
+check,raw,clean,match
+lines,1067371,1067371,True
+invoices,53628,53628,True
+customers,5942,5942,True
+countries,43,43,True
+revenue_total,19287250.57,19287250.57,True
+first_ts,2009-12-01 07:45:00,2009-12-01 07:45:00,True
+last_ts,2011-12-09 12:50:00,2011-12-09 12:50:00,True
+quantity_failed,0,0,True
+price_failed,0,0,True
+customer_failed,0,0,True
