@@ -27,7 +27,7 @@ This register tracks every significant assumption in the project, from when it i
 
 | ID | Reason for High Risk | Mitigation Plan |
 |----|----------------------|-----------------|
-| | | |
+| A-007 | Phase 2 shows customer revenue and cohort retention highest from September to November in both years. If customers' buying rates rise and fall with the season, MBG/NBD predictions and P(alive), and so revenue at risk, could be too high or too low | The holdout (10 June to 9 December 2011) includes the autumn peak, so the Phase 4 pass mark tests predictions through it; if the model fails, the Model fallback replaces P(alive) with the inactive customer rule |
 
 ---
 
