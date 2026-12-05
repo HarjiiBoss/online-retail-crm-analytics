@@ -8,19 +8,19 @@
 
 | Document | Purpose | Status | Last Updated |
 |----------|---------|--------|--------------|
-| PROJECT_INFO.md | Project planning and scoping | ☐ Not Started | |
-| README.md | Project overview and public documentation | ☐ Not Started | |
-| data_dictionary.md | Variable definitions and metadata | ☐ Not Started | |
-| project_glossary.md | Business and technical terminology | ☐ Not Started | |
-| assumption_register.md | Analytical assumptions | ☐ Not Started | |
-| cleaning_log.md | Data cleaning decisions | ☐ Not Started | |
-| security_notes.md | Security and data handling | ☐ Not Started | |
+| PROJECT_INFO.md | Project planning and scoping | ◐ In Progress | 2026-12-05 |
+| README.md | Project overview and public documentation | ◐ In Progress | 2026-12-05 |
+| data_dictionary.md | Variable definitions and metadata | ◐ In Progress | 2026-12-05 |
+| project_glossary.md | Business and technical terminology | ◐ In Progress | 2026-12-05 |
+| assumption_register.md | Analytical assumptions | ◐ In Progress | 2026-12-05 |
+| cleaning_log.md | Data cleaning decisions | ☑ Complete | 2026-12-05 |
+| security_notes.md | Security and data handling | ◐ In Progress | 2026-12-05 |
 | tableau_blueprint.md | Dashboard planning | ☐ Not Started | |
 | house_style.md | Colours, fonts, canvas and tooltips for the dashboard and report charts | ☐ Not Started | |
-| phase_00_setup.md | Phase 0 documentation | ☐ Not Started | |
-| phase_01_data_preparation.md | Phase 1 documentation | ☐ Not Started | |
-| phase_02_business_analysis.md | Phase 2 documentation | ☐ Not Started | |
-| phase_03_method_selection.md | Phase 3 documentation | ☐ Not Started | |
+| phase_00_setup.md | Phase 0 documentation | ☑ Complete | 2026-12-04 |
+| phase_01_data_preparation.md | Phase 1 documentation | ☑ Complete | 2026-12-05 |
+| phase_02_business_analysis.md | Phase 2 documentation | ☑ Complete | 2026-12-05 |
+| phase_03_method_selection.md | Phase 3 documentation | ◐ In Progress | 2026-12-05 |
 | phase_04_advanced_analysis.md | Phase 4 documentation | ☐ Not Started | |
 | phase_05_reporting.md | Phase 5 documentation | ☐ Not Started | |
 | executive_summary.md | Executive summary | ☐ Not Started | |
@@ -77,26 +77,26 @@ Phase 5
 
 ## Phase 0
 
-- [ ] PROJECT_INFO.md completed
-- [ ] README.md drafted
-- [ ] Phase 0 documentation completed
+- [x] PROJECT_INFO.md completed
+- [x] README.md drafted
+- [x] Phase 0 documentation completed
 
 ---
 
 ## Phase 1
 
-- [ ] Data Dictionary created
-- [ ] Cleaning Log maintained
-- [ ] Project Glossary started
-- [ ] Phase 1 documentation completed
+- [x] Data Dictionary created
+- [x] Cleaning Log maintained
+- [x] Project Glossary started
+- [x] Phase 1 documentation completed
 
 ---
 
 ## Phase 2
 
-- [ ] Business findings documented
-- [ ] SQL analysis documented
-- [ ] Phase 2 documentation completed
+- [x] Business findings documented
+- [x] SQL analysis documented
+- [x] Phase 2 documentation completed
 
 ---
 
