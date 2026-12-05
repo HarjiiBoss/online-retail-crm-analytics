@@ -210,6 +210,35 @@ FROM model_full
 GROUP BY 1
 ORDER BY 1;
 
+-- @step 9: clustering features
+-- =============================================================================
+-- 9. One row per customer in the clustering population, which is the grid
+--    population (Clustering population rule), with the four features in
+--    original units (Clustering features rule):
+--    purchases           : purchases (customer-days) in the RFM window
+--    average_order_value : mean gross order value over all purchases in the
+--                          RFM window (not the repeat-only Gamma-Gamma input)
+--    recency_days        : days from the last purchase to the reference date
+--    tenure_days         : days from the first purchase in the data to the
+--                          reference date
+--    log1p and standardising are done in the notebook.
+-- =============================================================================
+CREATE OR REPLACE TABLE clustering_features AS
+SELECT g.customer_id,
+       b.frequency                                              AS purchases,
+       AVG(p.purchase_value)                                    AS average_order_value,
+       b.recency_days,
+       date_diff('day', c.first_purchase, d.reference_date)     AS tenure_days,
+       g.rfm_net_revenue,
+       g.segment
+FROM value_risk_grid g
+JOIN rfm_base b USING (customer_id)
+JOIN customers c USING (customer_id)
+CROSS JOIN analysis_dates d
+JOIN purchase_days p ON p.customer_id = g.customer_id
+                    AND p.invoice_date >= d.rfm_start AND p.invoice_date < d.reference_date
+GROUP BY g.customer_id, b.frequency, b.recency_days, c.first_purchase, d.reference_date, g.rfm_net_revenue, g.segment;
+
 -- =============================================================================
 -- Related Documentation
 -- =============================================================================

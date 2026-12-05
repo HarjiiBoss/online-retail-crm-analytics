@@ -34,6 +34,9 @@ This document records the analyses run in Phase 4 and their results: the purchas
 | 4.3 Step 10: customer value | Expected purchases over 26 weeks × expected order value, by customer type and RFM segment | Customer value horizon rule; not discounted |
 | 4.5 Step 11: grid population | Every customer placed in the grid population, Lapsed or zero/negative net revenue (`sql/04_modelling.sql` steps 7 and 8) | Value-risk grid population rule. Reconciled: 4,247 grid customers as in group 2; revenue adds back to the Phase 2 RFM-window total |
 | 4.5 Step 12: revenue at risk | (1 − P(alive)) × net customer revenue in the RFM window, in total, by grid cell and by RFM segment | Value-risk grid axes and cut-offs, Revenue at risk rules; cells and segments add back to the total |
+| 4.4 Step 13: clustering features | Purchases, average order value, recency and tenure for the 4,247 grid customers (`sql/04_modelling.sql` step 9); seeds and bootstrap samples drawn once from `default_rng(42)` | log1p on purchases and average order value, then standardised (Clustering features rule) |
+| 4.4 Step 14: choosing k | k = 2 to 8: median ARI across 10 seeds and 20 bootstrap samples, smallest cluster share, silhouette | k-means, n_init 20, seed 42 (Choosing k rule) |
+| 4.4 Step 15: profiles and comparison with RFM | Clusters in original units; cross-tab and ARI against the RFM segments | Clustering against RFM rule |
 
 ---
 
@@ -92,6 +95,23 @@ Sources: `outputs/gamma_gamma_check.csv`, `model_parameters_gamma_gamma.csv`, `g
 - **Expected order value.** Gamma-Gamma gives $p = 2.196$, $q = 3.601$, $v = 462.83$. A one-time buyer's expected order value is the population mean, £390.89. A repeat customer's is pulled from their own average towards that mean, less the more purchases they have: a customer with one repeat purchase averaging £142.31 gets £277.07; the heaviest buyer (244 repeat purchases averaging £1,062.23) gets £1,058.99.
 - **Customer value.** The 5,839 customers are expected to spend £4,359,482.97 over the next 26 weeks, £746.61 per customer on average. Repeat customers account for 93% (£4,064,756.96) and one-time buyers 7% (£294,726.01).
 - **By segment.** Champions account for 60% (£2,610,500.92; £2,628.90 per customer), Hibernating 10%, Loyal 8%, Potential loyalists 7%, At risk (high value) and Need attention 5% each, Lapsed 4% (£155,141.63) and Recent, low value 1%.
+
+## Do behaviour-based clusters find groups the RFM segments miss?
+
+Sources: `outputs/clustering_feature_summary.csv`, `k_selection.csv`, `cluster_profiles.csv`, `cluster_vs_rfm.csv`, `cluster_rfm_ari.csv`. Exploratory: clusters describe the grid population's behaviour in four features; they are associations, not predictions.
+
+- **Choosing k.** Every k from 2 to 8 except 7 is eligible (median ARI at least 0.8, every cluster at least 5% of customers); k = 7 has a median ARI of 0.762. Among the eligible k, k = 3 has the highest silhouette (0.306) and is chosen; it is also the most stable (median ARI 0.982, lowest 0.897).
+- **The three clusters** (medians in original units; names proposed after reading the profiles):
+
+| Cluster | Customers | Purchases in the RFM window | Average order value | Recency (days) | Tenure (days) | Share of RFM-window revenue | Mean P(alive) | Revenue at risk |
+|---------|----------:|----:|----:|----:|----:|----:|----:|----:|
+| 1 Established regulars | 1,811 (42.6%) | 4 | £346.89 | 26 | 657 | 81.6% | 0.972 | £121,484.86 |
+| 2 Newer customers | 1,409 (33.2%) | 2 | £274.16 | 37 | 127 | 13.5% | 0.948 | £54,582.36 |
+| 3 Quiet occasional buyers | 1,027 (24.2%) | 1 | £213.70 | 235 | 487 | 4.9% | 0.857 | £66,580.62 |
+
+- **Agreement with RFM.** The ARI between the clusters and the RFM segments is 0.227: the two groupings overlap only partly. Cluster 3 is almost all Hibernating (991 of 1,027 customers, 96.5%), so it repeats an RFM segment. Cluster 1 holds most Champions (808 of 993), Loyal (236 of 285) and At risk (high value) customers (169 of 224).
+- **What clustering adds.** Cluster 2 separates customers by tenure, which RFM does not use: its members first bought a median 127 days before the reference date. RFM spreads them across six segments, mostly Potential loyalists (362), Need attention (354), Hibernating (325) and Champions (185). RFM's only segment for new customers, Recent, low value, holds 132 customers, 103 of them in cluster 2.
+- **Proposed actions.** Cluster 1: protect, as for Champions and Loyal, with personal contact for the largest accounts. Cluster 2: second-purchase onboarding for customers in their first months, whatever their RFM segment. Cluster 3: low-cost automated reactivation, as for Hibernating.
 
 ## Model (predictive models only)
 
@@ -168,6 +188,8 @@ Sources: `outputs/gamma_gamma_check.csv`, `model_parameters_gamma_gamma.csv`, `g
 | Reproducibility fix | Found that the full-period fit changed in its 9th to 10th digit between runs on the author's Mac, proposed one-thread maths and rounded outputs, and tested two consecutive runs in the cloud | The author ran the notebook twice and compared the outputs before committing |
 | `sql/04_modelling.sql` steps 7 and 8 and the group 4 notebook cells | Wrote the grid, the accounting and the revenue-at-risk tables; ran them on a small made-up table before the author ran them | The author ran the notebook from a restarted kernel; the population, revenue and total-reconciliation checks passed |
 | This document's group 4 sections | Wrote the Work Done rows and the revenue-at-risk Results subsection from the saved outputs | Every figure traced to an output file; reviewed by the author in `git diff` |
+| `sql/04_modelling.sql` step 9 and the group 5 notebook cells | Wrote the features, the stability check, the choice of k, the profiles and the comparison with RFM; ran them on a small made-up table before the author ran them | The author ran the notebook from a restarted kernel; the population and total checks passed |
+| This document's group 5 sections, cluster names and actions | Wrote the Work Done rows and the clustering Results subsection from the saved outputs, and proposed the cluster names and actions | Every figure traced to an output file; names and actions approved by the author; reviewed in `git diff` |
 
 ---
 
