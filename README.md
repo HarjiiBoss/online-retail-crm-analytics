@@ -4,7 +4,7 @@ CRM analysis of two years of UK online retail transactions: which customers to p
 
 Built with the Data Analysis Playbook v3.10.1.
 
-> **Status:** Phase 2 complete. Findings will be added when the project is complete.
+> **Status:** Phase 3 complete. Findings will be added when the project is complete.
 
 <!-- Add an Executive Summary section (key findings, business impact, recommendations) in Phase 5, once the analysis is finished. Until then the status line above is enough. -->
 
@@ -49,7 +49,7 @@ The data file is not stored in this repository; Reproducibility explains how to 
 - [x] Phase 0 — Scoping & Project Setup
 - [x] Phase 1 — Data Loading, Cleaning & Exploration
 - [x] Phase 2 — Business Analysis
-- [ ] Phase 3 — Analytical Method Selection
+- [x] Phase 3 — Analytical Method Selection
 - [ ] Phase 4 — Advanced Analytics & Modelling
 - [ ] Phase 5 — Reporting, Communication & Publication
 
@@ -109,6 +109,7 @@ online-retail-crm-analytics/
 | [docs/phase_00_setup.md](docs/phase_00_setup.md) | Phase 0 record: setup, issues and exit checklist |
 | [docs/phase_01_data_preparation.md](docs/phase_01_data_preparation.md) | Phase 1 record: provenance, profiling, data quality, cleaning and reconciliation |
 | [docs/phase_02_business_analysis.md](docs/phase_02_business_analysis.md) | Phase 2 record: KPI baseline, revenue concentration, RFM segments, cohort retention and inactivity |
+| [docs/phase_03_method_selection.md](docs/phase_03_method_selection.md) | Phase 3 record: methods for Phase 4, their assumptions and the validation plan |
 | [docs/data_dictionary.md](docs/data_dictionary.md) | Definition of every column |
 | [docs/cleaning_log.md](docs/cleaning_log.md) | Every change between the raw and clean data |
 | [docs/project_glossary.md](docs/project_glossary.md) | Terms used in the project |

@@ -13,7 +13,7 @@
 | Industry | E-commerce |
 | Analytics Domain | CRM Analytics |
 | Project Type | Portfolio Project |
-| Status | Phase 2 complete |
+| Status | Phase 3 complete |
 | Author | Taofeek Salami |
 | Date Created | 2026-12-04 |
 | Last Updated | 2026-12-05 |
@@ -390,7 +390,7 @@ This table is the Phase 0 snapshot. Validation results are tracked in [docs/assu
 - [x] Phase 0 — Scoping & Project Setup
 - [x] Phase 1 — Data Loading, Cleaning & Exploration
 - [x] Phase 2 — Business Analysis
-- [ ] Phase 3 — Analytical Method Selection
+- [x] Phase 3 — Analytical Method Selection
 - [ ] Phase 4 — Advanced Analytics & Modelling
 - [ ] Phase 5 — Reporting, Communication & Publication
 
