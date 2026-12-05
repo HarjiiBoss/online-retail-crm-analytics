@@ -121,7 +121,7 @@ Methods fixed in Phase 0 are recorded in [phase_00_setup.md](phase_00_setup.md) 
 
 ### Model fitting by MAP
 
-- **Decision:** MBG/NBD, BG/NBD and Gamma-Gamma are fitted in PyMC-Marketing with `method="map"` and `random_seed=42`: the single most probable set of parameters given the data and the library's default priors.
+- **Decision:** MBG/NBD, BG/NBD and Gamma-Gamma are fitted in PyMC-Marketing with `method="map"` and `random_seed=42`: the single most probable set of parameters given the data and the library's default priors. *Corrected in Phase 4 before any fit to project data: flat priors replace the defaults (see [phase_04_advanced_analysis.md](phase_04_advanced_analysis.md) → Methods Explained).*
 - **Alternatives considered:** full MCMC sampling gives a distribution for every parameter and credible intervals for revenue at risk, at minutes per fit, high memory use on an 8 GB laptop and convergence checks for each of about eight fits; one MCMC fit for the headline figure only would add a result the rules did not plan.
 - **How to read the result:** every model output is a point estimate, comparable to the maximum-likelihood fits of the `lifetimes` library. Re-runs give identical numbers.
 

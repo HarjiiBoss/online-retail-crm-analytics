@@ -10,8 +10,8 @@ This document records the analyses run in Phase 4 and their results. The methods
 
 | Field | Value |
 |--------|-------|
-| Status | Not Started |
-| Started | |
+| Status | In Progress |
+| Started | 2026-12-05 |
 | Completed | |
 | Owner | Taofeek Salami |
 | Branch | `phase-4-advanced-analysis` |
@@ -76,11 +76,17 @@ This document records the analyses run in Phase 4 and their results. The methods
 
 <!-- The reasoning behind this phase's choices, written for a reviewer such as a hiring manager or a client's analyst (Playbook Part V → Reasoning in the Project Files). One block per method, rule or definition; state each point once, plainly. This is a decision record, not a tutorial: background on how a method works belongs in analyst-knowledge-base. Delete the example block if the phase used none. -->
 
-### [Method, rule or definition]
+### Priors for the MAP fits
 
-- **Decision:** what was used, with its settings
-- **Alternatives considered:** and why they were not used
-- **How to read the result:** what the output means for the business question, and its limits
+- **Decision:** every PyMC-Marketing model is fitted by MAP with flat (`HalfFlat`) priors on all parameters, so each fit is the maximum-likelihood fit. This replaces "the library's default priors" recorded in Phase 3; it was decided on 5 December 2026, before any model was fitted to project data.
+- **Alternatives considered:** the library's default priors are Weibull distributions with scale 1 or 10. On simulated data with known parameters, in days and pounds, they pulled the MAP estimates away from the true values (MBG/NBD: $\alpha$ 78 against a true 120; Gamma-Gamma: $v$ 189 against a true 1,500), while flat priors recovered them closely ($\alpha$ 108; $v$ 1,995). Custom priors scaled to this data would need scales chosen for each parameter, with a risk of fitting them to the data.
+- **How to read the result:** the parameters are the same kind of estimates as the `lifetimes` library and the published BG/NBD method give; they carry no interval.
+
+### Model inputs and observation dates
+
+- **Decision:** frequency = repeat purchases, recency = days from first to last purchase, T = days from first purchase to the observation date, all in purchases (customer-days). The observation date is the day after a period's last date: 10 June 2011 for the calibration fit, 10 December 2011 (the reference date) for the full-period refit. The holdout is 183 days.
+- **Alternatives considered:** measuring T to 9 June 2011 would give T = 0 to a customer first seen on the last calibration day and would not match how recency is measured elsewhere in the project.
+- **How to read the result:** inputs are reconciled with `purchase_days` before any fit: every calibration purchase and every holdout purchase of the calibration customers is counted once.
 
 ---
 
