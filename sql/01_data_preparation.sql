@@ -117,6 +117,9 @@ DROP TABLE clean_lines_step1;
 --    country              : country of the first valid product line (Customer country rule)
 --    warm_up              : first purchase from 1 December 2009 to 28 February 2010 (Cohort rule)
 --    largest_customer     : top 1% by net_revenue_full (Largest customers rule)
+--    Money columns are rounded to the penny: summing DOUBLE values in a different
+--    order can leave a near-zero remainder (e.g. 1e-13) that flips counts such as
+--    "net revenue <= 0" between runs. Prices are in pennies, so rounding is exact.
 -- =============================================================================
 CREATE OR REPLACE TABLE customers AS
 WITH valid AS (
@@ -125,7 +128,7 @@ WITH valid AS (
     WHERE valid_product_line AND NOT missing_customer
 ),
 cancels AS (
-    SELECT customer_id, SUM(line_revenue) AS cancelled_value     -- negative amounts
+    SELECT customer_id, ROUND(SUM(line_revenue), 2) AS cancelled_value     -- negative amounts
     FROM clean_lines
     WHERE counted_cancellation AND NOT missing_customer
     GROUP BY customer_id
@@ -135,14 +138,14 @@ summary AS (
            MIN(invoice_date)                                    AS first_purchase,
            MAX(invoice_date)                                    AS last_purchase,
            COUNT(DISTINCT invoice_date)                         AS purchases,
-           SUM(line_revenue)                                    AS gross_revenue_full,
+           ROUND(SUM(line_revenue), 2)                          AS gross_revenue_full,
            arg_min(country, (invoice_ts, source_sheet, source_row)) AS country
     FROM valid GROUP BY customer_id
 ),
 joined AS (
     SELECT s.*,
            COALESCE(c.cancelled_value, 0)                       AS cancelled_value_full,
-           s.gross_revenue_full + COALESCE(c.cancelled_value, 0) AS net_revenue_full,
+           ROUND(s.gross_revenue_full + COALESCE(c.cancelled_value, 0), 2) AS net_revenue_full,
            s.first_purchase <= DATE '2010-02-28'                AS warm_up
     FROM summary s LEFT JOIN cancels c USING (customer_id)
 )
