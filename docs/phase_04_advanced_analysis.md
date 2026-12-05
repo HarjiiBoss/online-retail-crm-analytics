@@ -1,8 +1,6 @@
 # Phase 4 — Advanced Analytics & Modelling
 
-This document records the analyses run in Phase 4 and their results. The methods and their justification are in [phase_03_method_selection.md](phase_03_method_selection.md); the rules are in [PROJECT_INFO.md](../PROJECT_INFO.md).
-
-<!-- Replace the paragraph above with two or three sentences: what was run and what decision it informs. -->
+This document records the analyses run in Phase 4 and their results: the purchase model checked on a holdout, P(alive) and customer value, revenue at risk on the value-risk grid, k-means against the RFM segments, and the sensitivity checks fixed in Phase 3. They inform which customers the CRM team should protect, win back or leave alone, and how much recent revenue sits with customers who are probably no longer active. The methods and their justification are in [phase_03_method_selection.md](phase_03_method_selection.md); the rules are in [PROJECT_INFO.md](../PROJECT_INFO.md).
 
 ---
 
@@ -24,7 +22,10 @@ This document records the analyses run in Phase 4 and their results. The methods
 
 | Section | Analysis | Method |
 |---------|----------|--------|
-| | | |
+| 4.1 Step 1: model inputs | Frequency, recency, T and holdout purchases for the 4,935 customers first seen in the calibration period (`sql/04_modelling.sql` steps 1 to 3) | SQL. Reconciled with `purchase_days`: 23,206 calibration purchases and 7,720 holdout purchases by these customers; recency never above T; T at least 1 |
+| 4.1 Step 2: calibration fits | MBG/NBD and BG/NBD on 1 December 2009 to 9 June 2011 | PyMC-Marketing 1.5.0, MAP with flat priors, seed 42; each fit asserted to return one point |
+| 4.1 Step 3: holdout check | Predicted against actual purchases from 10 June to 9 December 2011, in total and by repeat-purchase group | Model pass mark (Analysis Rules) |
+| 4.1 Step 4: hand check | P(alive) for three customers from the fitted parameters | Closed-form MBG/NBD formula |
 
 ---
 
@@ -32,13 +33,25 @@ This document records the analyses run in Phase 4 and their results. The methods
 
 <!-- The outcome the rules fixed in Phase 0 give, in one or two sentences, including "collect more evidence" where that is the result. -->
 
+MBG/NBD passes the pass mark on the holdout, so its P(alive) and expected purchases are used for customer value and revenue at risk, and the Model fallback does not apply.
+
 ---
 
 # Results
 
 <!-- One subsection per question, primary first. Effect sizes with confidence intervals before p-values; practical significance against the threshold set in advance; corrected and exploratory comparisons kept apart. -->
 
-## [Primary question]
+## Does the purchase model predict purchases it has not seen?
+
+Sources: `outputs/model_calibration_summary.csv`, `model_parameters_calibration.csv`, `holdout_by_group.csv`, `holdout_pass_mark.csv`.
+
+- **Population.** 4,935 customers first bought in the calibration period; 1,608 of them (32.58%) made only one purchase in it. Over the 183 holdout days they made 7,720 purchases; customers first seen in the holdout made the other 1,791 of the 9,511.
+- **Pass mark (i).** MBG/NBD predicted 7,591.34 holdout purchases against 7,720 actual, a ratio of 0.9833 (1.67% under), inside the ±10% allowed.
+- **Pass mark (ii).** All eight repeat-purchase groups (0 to 6 and 7+) have at least 100 customers, and every predicted ÷ actual ratio is between 0.920 (7+) and 1.088 (1), inside 0.8 to 1.2. Groups 0 to 3, 5 and 6 are over-predicted and groups 4 and 7+ under-predicted, so the groups are not all on one side. MBG/NBD passes.
+- **Where it misses.** The largest gap is the 7+ group, the heaviest buyers: 3,658.73 predicted against 3,976 actual. One-time buyers (group 0) are over-predicted by 8.3% (785.31 against 725).
+- **BG/NBD alongside.** BG/NBD predicts 7,564.69 in total (ratio 0.9799), with group ratios from 0.931 to 1.112; it would also pass. Its one-time buyers are over-predicted by 11.2%, more than MBG/NBD's 8.3%.
+- **Parameters.** MBG/NBD: $r = 0.7337$, $\alpha = 70.30$, $a = 0.2132$, $b = 5.757$ (time in days).
+- **Seasonality (A-007).** The holdout covers September to November 2011, the months of the autumn peak, and the model passes both parts. This tests the predictions over these six months; it does not show that each customer's buying rate is steady.
 
 ## Model (predictive models only)
 
@@ -52,7 +65,8 @@ This document records the analyses run in Phase 4 and their results. The methods
 
 | Analysis | Result | Same decision? |
 |----------|--------|----------------|
-| | | |
+| P(alive) by hand for three customers (validation plan) | The formula matches the library exactly (difference 0.0) for the first one-time buyer (0.9266), the first customer at the median repeat frequency (0.9464) and the heaviest buyer (0.9984) (`outputs/palive_hand_check.csv`) | Yes: the library computes P(alive) as the formula defines it |
+| BG/NBD in place of MBG/NBD on the holdout | Total ratio 0.9799; group ratios 0.931 to 1.112; would also pass | Yes |
 
 ---
 
@@ -96,7 +110,9 @@ This document records the analyses run in Phase 4 and their results. The methods
 
 | Part | What the AI tool did | How it was checked |
 |------|----------------------|--------------------|
-| | | |
+| Prior test | Simulated data with known MBG/NBD and Gamma-Gamma parameters and compared default and flat priors under MAP | Results reported in Methods Explained; the decision was the author's |
+| `sql/04_modelling.sql` steps 1 to 3 and the group 1 notebook cells | Wrote the model inputs, the fits, the pass-mark code and the hand check; checked the PyMC-Marketing 1.5.0 calls against the installed library and ran them on a small made-up table before the author ran them | The author ran the notebook from a restarted kernel; the reconciliation, one-draw and hand-check assertions passed |
+| This document's group 1 sections | Wrote Work Done, Decision, the holdout Results subsection and the first robustness rows from the saved outputs | Every figure traced to an output file; reviewed by the author in `git diff` |
 
 ---
 

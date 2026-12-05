@@ -1,0 +1,108 @@
+/*
+===============================================================================
+Project      : Online Retail CRM Analytics: Segmentation, Retention & Customer Value
+Repository   : online-retail-crm-analytics
+Author       : Taofeek Salami
+Date Created : 2026-12-05
+Last Updated : 2026-12-05
+
+Phase        : Phase 4 - Advanced Analytics & Modelling
+Purpose      : Build the inputs for the purchase and spend models, the value-risk
+               grid and the clustering, from the Phase 2 tables.
+Status       : Draft
+
+Business Question
+-----------------
+Which customers should the CRM team protect, win back or leave alone, and how
+much of the revenue base sits with customers who are probably no longer active?
+
+Notes
+-----
+- Engine: DuckDB. The database file is data/processed/online_retail.duckdb,
+  opened from notebooks/04_modelling.ipynb, so there is no USE statement.
+- Reads purchase_days, customers and analysis_dates (Phases 1 and 2).
+- Model inputs are in days and counted in purchases (customer-days):
+    frequency = repeat purchases (purchases - 1)
+    recency   = days from first to last purchase (t_x)
+    T         = days from first purchase to the observation date
+  The observation date is the day after a period's last date, the same
+  convention as the Reference date rule.
+- The script runs in steps, separated by "-- @step" lines; steps for later
+  groups of Phase 4 are added as each group is agreed.
+- Tables created here hold Customer IDs and stay in the database; only
+  aggregates are written to outputs/.
+
+===============================================================================
+*/
+
+-- @step 1: model periods
+-- =============================================================================
+-- 1. Calibration and holdout periods (Calibration and holdout rule).
+--    calibration_end : 10 June 2011, the observation date for the calibration
+--                      fit (calibration runs 1 December 2009 to 9 June 2011)
+--    holdout_end     : the reference date, 10 December 2011 (holdout runs
+--                      10 June to 9 December 2011, end exclusive)
+-- =============================================================================
+CREATE OR REPLACE TABLE model_periods AS
+SELECT d.first_date                                   AS calibration_start,
+       DATE '2011-06-10'                              AS calibration_end,
+       d.reference_date                               AS holdout_end,
+       date_diff('day', DATE '2011-06-10', d.reference_date) AS holdout_days
+FROM analysis_dates d;
+
+-- @step 2: calibration summary
+-- =============================================================================
+-- 2. One row per customer whose first purchase falls in the calibration period
+--    (the customers the holdout check covers), with the model inputs measured
+--    on calibration purchases only, and their purchases in the holdout.
+-- =============================================================================
+CREATE OR REPLACE TABLE model_calibration AS
+WITH calibration AS (
+    SELECT p.customer_id,
+           MIN(p.invoice_date)                        AS first_purchase,
+           MAX(p.invoice_date)                        AS last_purchase,
+           COUNT(*)                                   AS purchases
+    FROM purchase_days p
+    CROSS JOIN model_periods m
+    WHERE p.invoice_date < m.calibration_end
+    GROUP BY p.customer_id
+),
+holdout AS (
+    SELECT p.customer_id, COUNT(*) AS holdout_purchases
+    FROM purchase_days p
+    CROSS JOIN model_periods m
+    WHERE p.invoice_date >= m.calibration_end AND p.invoice_date < m.holdout_end
+    GROUP BY p.customer_id
+)
+SELECT c.customer_id,
+       c.purchases - 1                                         AS frequency,
+       date_diff('day', c.first_purchase, c.last_purchase)     AS recency,
+       date_diff('day', c.first_purchase, m.calibration_end)   AS T,
+       COALESCE(h.holdout_purchases, 0)                        AS holdout_purchases,
+       k.warm_up,
+       k.largest_customer
+FROM calibration c
+CROSS JOIN model_periods m
+LEFT JOIN holdout h USING (customer_id)
+JOIN customers k USING (customer_id);
+
+-- @step 3: calibration summary check
+-- =============================================================================
+-- 3. Totals for the notebook's reconciliation with purchase_days.
+-- =============================================================================
+SELECT COUNT(*)                                         AS customers,
+       SUM(frequency + 1)                               AS calibration_purchases,
+       SUM(holdout_purchases)                           AS holdout_purchases,
+       COUNT(*) FILTER (WHERE frequency = 0)            AS one_time_in_calibration,
+       MIN(T)                                           AS min_T,
+       MAX(T)                                           AS max_T,
+       COUNT(*) FILTER (WHERE recency > T)              AS recency_above_T
+FROM model_calibration;
+
+-- =============================================================================
+-- Related Documentation
+-- =============================================================================
+-- PROJECT_INFO.md (Analysis Rules)
+-- docs/phase_03_method_selection.md (methods and validation plan)
+-- docs/phase_04_advanced_analysis.md
+-- docs/data_dictionary.md
