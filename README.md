@@ -12,7 +12,7 @@ Built with the Data Analysis Playbook v3.10.1.
 
 # Business Problem
 
-The retailer's customers, many of them wholesalers, have no contract to cancel: they stop ordering without notice. The CRM team needs to know which customers are probably no longer active, which valuable customers are at risk, and how much revenue depends on customers who may already be lost.
+Many of the retailer's customers are wholesalers, according to the dataset's documentation. Customers have no contract to cancel, so they may stop ordering without notice. The CRM team needs to know which customers are probably no longer active, which valuable customers are at risk, and how much revenue depends on customers who may already be lost.
 
 # Business Question
 

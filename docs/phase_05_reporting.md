@@ -10,8 +10,8 @@ This document records the deliverables produced in Phase 5 and the checks made b
 
 | Field | Value |
 |--------|-------|
-| Status | Not Started |
-| Started | |
+| Status | In Progress |
+| Started | 2026-12-05 |
 | Completed | |
 | Owner | Taofeek Salami |
 | Branch | `phase-5-reporting` |

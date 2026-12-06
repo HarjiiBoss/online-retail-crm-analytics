@@ -22,8 +22,8 @@
 | phase_02_business_analysis.md | Phase 2 documentation | ☑ Complete | 2026-12-05 |
 | phase_03_method_selection.md | Phase 3 documentation | ☑ Complete | 2026-12-05 |
 | phase_04_advanced_analysis.md | Phase 4 documentation | ☑ Complete | 2026-12-05 |
-| phase_05_reporting.md | Phase 5 documentation | ☐ Not Started | |
-| executive_summary.md | Executive summary | ☐ Not Started | |
+| phase_05_reporting.md | Phase 5 documentation | ◐ In Progress | 2026-12-05 |
+| executive_summary.md | Executive summary | ◐ In Progress | 2026-12-05 |
 | presentation_notes.md | Presentation planning | ☐ Not Started | |
 | published_surfaces.md | Every place the findings appear outside the repository | ☐ Not Started | |
 | charts.md | Chart register: every kept chart, its relationship and chart type | ☐ Not Started | |

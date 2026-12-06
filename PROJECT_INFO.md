@@ -16,7 +16,7 @@
 | Status | Phase 4 complete |
 | Author | Taofeek Salami |
 | Date Created | 2026-12-04 |
-| Last Updated | 2026-12-05 |
+| Last Updated | 2026-12-06 |
 
 ---
 
@@ -30,7 +30,7 @@ This is a portfolio project. The stakeholders are the roles that would normally 
 
 # Business Problem
 
-The business is an online retailer whose customers, many of them wholesalers according to the dataset's documentation, have no contract to cancel: they stop ordering without notice. To direct retention and win-back effort, the CRM team needs to know which customers are probably no longer active, which valuable customers are at risk, and how much revenue depends on customers who may already be lost.
+The business is an online retailer. Many of the retailer's customers are wholesalers, according to the dataset's documentation. Customers have no contract to cancel, so they may stop ordering without notice. To direct retention and win-back effort, the CRM team needs to know which customers are probably no longer active, which valuable customers are at risk, and how much revenue depends on customers who may already be lost.
 
 ---
 
