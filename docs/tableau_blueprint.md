@@ -36,9 +36,9 @@ Every value comes from a field in the source table; none is typed.
 
 | KPI | Definition | Business Purpose | Source |
 |-----|------------|------------------|--------|
-| Revenue at risk | Sum of (1 − P(alive)) × net customer revenue in the RFM window over the grid population; an estimate and an upper bound | The primary metric: recent revenue with customers who are probably no longer active | `outputs/revenue_at_risk_total.csv` → `revenue_at_risk` |
+| Revenue at risk (upper bound) | Sum of (1 − P(alive)) × net customer revenue in the RFM window over the grid population; an estimate and an upper bound (A-009) | The primary metric: recent revenue with customers who are probably no longer active | `outputs/revenue_at_risk_total.csv` → `revenue_at_risk` |
 | Share of revenue at risk | Revenue at risk ÷ net customer revenue of the grid population in the RFM window | Puts revenue at risk against the revenue base | `revenue_at_risk_total.csv` → `at_risk_share_of_revenue` |
-| Customers more likely gone | Grid customers with P(alive) below 0.5, shown with the grid population | Shows that high individual risk is rare | `revenue_at_risk_total.csv` → `high_risk_customers`, `grid_customers` |
+| Past-year customers more likely gone | Grid customers with P(alive) below 0.5, shown as "37 of 4,247" with the grid population; the population is named because 217 of all 5,839 modelled customers are below 0.5 | Shows that high individual risk is rare | `revenue_at_risk_total.csv` → `high_risk_customers`, `grid_customers` |
 | Champions' revenue share | Champions' share of net customer revenue in the RFM window | Shows where value is concentrated | `outputs/rfm_segments.csv` → `rfm_revenue_share` (Champions row) |
 
 ---
@@ -52,21 +52,21 @@ Every value comes from a field in the source table; none is typed.
 | 03 - KPI - Customers More Likely Gone | KPI card | How many customers are individually high risk? | `revenue_at_risk_total.csv` |
 | 04 - KPI - Champions Revenue Share | KPI card | How concentrated is value? | `rfm_segments.csv` |
 | 05 - Chart - Revenue at Risk by Segment | Sorted bar (ranking), Hibernating in gold, value label on each bar; same design as `chart_02` | Which segments hold the revenue at risk? | `revenue_at_risk_by_segment.csv` |
-| 06 - Table - Value-Risk Grid | Highlight table (Table/KPI), 2 × 2: value (top 20% / other) by risk (P(alive) below 0.5 / 0.5 or above); each cell shows customers, revenue and revenue at risk; cells under 100 customers marked | Where do high value and high risk meet? | `revenue_at_risk_by_cell.csv` |
-| 07 - Chart - Monthly Customer Revenue | Line (change over time), both Novembers in gold, December 2011 left out; same design as `chart_06` | When in the year is revenue highest? | `kpi_by_month.csv` |
+| 06 - Table - Value-Risk Grid | Highlight table (Table/KPI), 2 × 2: value (top 20% / other) by risk (P(alive) below 0.5 / 0.5 or above); each cell shows revenue at risk, customers and revenue; cells under 100 customers marked. Title: "Only 37 high-risk customers; most revenue at risk is in lower-risk cells"; key line under it with the lower-risk cells' total from a calculated field and "darker = more revenue at risk" | Where do high value and high risk meet? | `revenue_at_risk_by_cell.csv` |
+| 07 - Chart - Monthly Customer Revenue | Line (change over time), both Novembers in gold, December 2011 left out; same design as `chart_06`. Subtitle: "Customer product revenue by month, Dec 2009 to Nov 2011 (full months only)" | When in the year is revenue highest? | `kpi_by_month.csv` |
 | 08 - Text - Insight 1 to 08 - Text - Insight 3 | Three one-line text worksheets, each built from calculated fields in one source table, stacked in the insight panel | What does the data say? | `revenue_at_risk_total.csv`, `revenue_at_risk_by_segment.csv`, `rfm_segments.csv` |
 
-The recommendation panel is a text object: it holds actions from the RFM segment map and no figures.
+The recommendation panel holds actions from the RFM segment map and no figures. Any figure in either panel comes from a calculated field, never from typed text (Chart Integrity).
 
 ## Panel wording (from the executive summary)
 
-**Insight** (figures from calculated fields):
+**Insight.** Every figure comes from a calculated field; no figure is typed (Chart Integrity):
 
-1. Revenue at risk is [revenue_at_risk], [at_risk_share_of_revenue] of the past year's revenue; only [high_risk_customers] customers are more likely gone than active.
+1. Revenue at risk is [revenue_at_risk], [at_risk_share_of_revenue] of the past year's revenue; only [high_risk_customers] of the [grid_customers] past-year customers are more likely gone than active.
 2. Hibernating ([Hibernating revenue at risk]) and At risk (high value) ([At risk revenue at risk]) hold the most revenue at risk.
 3. The [Champions customers] Champions hold [Champions share] of the past year's revenue.
 
-**Recommendation** (no figures):
+**Recommendation.** Actions only; if a figure is ever added, it comes from a calculated field, never typed text:
 
 1. Protect Champions and the largest accounts: rewards and early access, no discounts.
 2. Personal win-back contact for At risk (high value) customers.
@@ -90,8 +90,9 @@ Fixed size, 1366 × 768 px (`docs/house_style.md` → Dashboard Canvas and Layou
 | UCI Online Retail II, customers who bought 10 Dec 2010 to 9 Dec 2011     |
 +------------------+------------------+------------------+-----------------+
 | £242,648         | 3.04%            | 37 of 4,247      | 67.56%          |
-| Revenue at risk  | Share of revenue | Customers more   | Champions'      |
-| (estimate)       | at risk          | likely gone      | revenue share   |
+| Revenue at risk  | Share of revenue | Past-year custo- | Champions'      |
+| (upper bound)    | at risk          | mers more likely | revenue share   |
+|                  |                  | gone             |                 |
 +------------------+------------------+------------------+-----------------+
 | 05 Revenue at risk by segment         | 06 Value-risk grid (2 x 2)       |
 | (sorted bar, Hibernating gold)        | (highlight table)                |
@@ -100,7 +101,7 @@ Fixed size, 1366 × 768 px (`docs/house_style.md` → Dashboard Canvas and Layou
 | 07 Monthly customer revenue           | Insight         | Recommendation |
 | (line, Novembers gold)                | (3 bullets)     | (3 bullets)    |
 +---------------------------------------+-----------------+----------------+
-|  Source: UCI Online Retail II (CC BY 4.0) | Estimates from MBG/NBD | Taofeek Salami |
+| Source: UCI Online Retail II (CC BY 4.0) | Revenue at risk is an upper bound; estimates from MBG/NBD |
 +--------------------------------------------------------------------------+
 ```
 
@@ -125,7 +126,7 @@ House style throughout; this dashboard adds no departure.
 ## Colour Palette
 
 - Gold marks the one thing each chart's title is about: Hibernating in 05, the two Novembers in 07. Every other bar and line is navy.
-- 06 shades cells by revenue at risk from white to navy; the high-value, high-risk cell is outlined in gold and labelled in text.
+- 06 shades cells by revenue at risk from white to navy (key line: "darker = more revenue at risk"); the two lower-risk cells, which the title is about, are outlined in gold and their total is stated in the key line.
 
 ---
 
