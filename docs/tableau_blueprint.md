@@ -1,6 +1,6 @@
 # Tableau Dashboard Blueprint
 
-<!-- Plan the dashboard before building it. Every visual should support a business decision. -->
+The plan for the Tableau Public dashboard, agreed before it is built. The house style (`docs/house_style.md`) sets the palette, typography, canvas, KPI cards, panels, chart treatment and tooltips; this file records what this dashboard shows and anything it adds.
 
 ---
 
@@ -8,84 +8,111 @@
 
 | Field | Value |
 |--------|-------|
-| Dashboard Name | To be defined in Phase 5 |
-| Business Question | To be defined in Phase 0 |
-| Audience | To be defined in Phase 5 |
-| Last Updated | 2026-12-04 |
+| Dashboard Name | DB01 - Revenue at Risk |
+| Workbook | `tableau/online_retail_crm_dashboard.twbx` |
+| Business Question | Which customers should the CRM team protect, win back or leave alone, and how much of the revenue base sits with customers who are probably no longer active? |
+| Audience | CRM / retention manager (primary); commercial or finance lead (secondary) |
+| Snapshot | As of 10 December 2011 (the reference date); no filters |
+| Last Updated | 2026-12-06 |
 
 ---
 
 # Dashboard Objective
 
-Describe the primary decision this dashboard is intended to support.
+Show, on one screen, how much of the past year's revenue sits with customers who are probably no longer active, which RFM segments hold it, and the action the segment map gives each segment, so the CRM manager can decide where retention effort goes first.
 
 ---
 
 # Target Audience
 
-- Executive
-- Business Manager
-- Operations Team
-- Technical Analyst
-- Other:
+- Business Manager: the CRM / retention manager, who decides segment actions.
+- Executive: the commercial or finance lead, who owns the largest accounts and the revenue view.
 
 ---
 
 # Primary KPIs
 
-| KPI | Definition | Business Purpose |
-|-----|------------|------------------|
-| | | |
+Every value comes from a field in the source table; none is typed.
+
+| KPI | Definition | Business Purpose | Source |
+|-----|------------|------------------|--------|
+| Revenue at risk | Sum of (1 − P(alive)) × net customer revenue in the RFM window over the grid population; an estimate and an upper bound | The primary metric: recent revenue with customers who are probably no longer active | `outputs/revenue_at_risk_total.csv` → `revenue_at_risk` |
+| Share of revenue at risk | Revenue at risk ÷ net customer revenue of the grid population in the RFM window | Puts revenue at risk against the revenue base | `revenue_at_risk_total.csv` → `at_risk_share_of_revenue` |
+| Customers more likely gone | Grid customers with P(alive) below 0.5, shown with the grid population | Shows that high individual risk is rare | `revenue_at_risk_total.csv` → `high_risk_customers`, `grid_customers` |
+| Champions' revenue share | Champions' share of net customer revenue in the RFM window | Shows where value is concentrated | `outputs/rfm_segments.csv` → `rfm_revenue_share` (Champions row) |
 
 ---
 
 # Planned Visualizations
 
-| Worksheet | Visualization | Business Question Answered |
-|-----------|---------------|----------------------------|
-| | | |
+| Worksheet | Visualization | Business Question Answered | Source |
+|-----------|---------------|----------------------------|--------|
+| 01 - KPI - Revenue at Risk | KPI card | How much recent revenue is at risk? | `revenue_at_risk_total.csv` |
+| 02 - KPI - Share at Risk | KPI card | What share of the revenue base is that? | `revenue_at_risk_total.csv` |
+| 03 - KPI - Customers More Likely Gone | KPI card | How many customers are individually high risk? | `revenue_at_risk_total.csv` |
+| 04 - KPI - Champions Revenue Share | KPI card | How concentrated is value? | `rfm_segments.csv` |
+| 05 - Chart - Revenue at Risk by Segment | Sorted bar (ranking), Hibernating in gold, value label on each bar; same design as `chart_02` | Which segments hold the revenue at risk? | `revenue_at_risk_by_segment.csv` |
+| 06 - Table - Value-Risk Grid | Highlight table (Table/KPI), 2 × 2: value (top 20% / other) by risk (P(alive) below 0.5 / 0.5 or above); each cell shows customers, revenue and revenue at risk; cells under 100 customers marked | Where do high value and high risk meet? | `revenue_at_risk_by_cell.csv` |
+| 07 - Chart - Monthly Customer Revenue | Line (change over time), both Novembers in gold, December 2011 left out; same design as `chart_06` | When in the year is revenue highest? | `kpi_by_month.csv` |
+| 08 - Text - Insight 1 to 08 - Text - Insight 3 | Three one-line text worksheets, each built from calculated fields in one source table, stacked in the insight panel | What does the data say? | `revenue_at_risk_total.csv`, `revenue_at_risk_by_segment.csv`, `rfm_segments.csv` |
+
+The recommendation panel is a text object: it holds actions from the RFM segment map and no figures.
+
+## Panel wording (from the executive summary)
+
+**Insight** (figures from calculated fields):
+
+1. Revenue at risk is [revenue_at_risk], [at_risk_share_of_revenue] of the past year's revenue; only [high_risk_customers] customers are more likely gone than active.
+2. Hibernating ([Hibernating revenue at risk]) and At risk (high value) ([At risk revenue at risk]) hold the most revenue at risk.
+3. The [Champions customers] Champions hold [Champions share] of the past year's revenue.
+
+**Recommendation** (no figures):
+
+1. Protect Champions and the largest accounts: rewards and early access, no discounts.
+2. Personal win-back contact for At risk (high value) customers.
+3. Low-cost automated reactivation for Hibernating; help newer customers to a second purchase.
 
 ---
 
 # Filters
 
-- Date
-- Region
-- Product
-- Customer Segment
-- Other:
+None. The dashboard is a snapshot as of 10 December 2011, and each title states one finding; a filter would let a viewer change the marks so that they no longer match the title.
 
 ---
 
 # Dashboard Layout
 
-Fixed size, 1366 × 768 px (`docs/house_style.md` → Dashboard Canvas and Layout). Sketch the layout below.
+Fixed size, 1366 × 768 px (`docs/house_style.md` → Dashboard Canvas and Layout).
 
 ```text
-+----------------------------------------------------------+
-| Title                                          [Filters] |
-| Subtitle: data source and period                         |
-+--------------+--------------+--------------+-------------+
-| KPI card     | KPI card     | KPI card     | KPI card    |
-+--------------+--------------+--------------+-------------+
-| Main chart                  | Supporting chart           |
-+-----------------------------+--------------+-------------+
-| Table or third chart        | Insight      | Recommend-  |
-|                             | panel        | ation panel |
-+-----------------------------+--------------+-------------+
-|           Footer: source, data notes, project and author |
-+----------------------------------------------------------+
++--------------------------------------------------------------------------+
+| Revenue at Risk: Online Retail CRM                                       |
+| UCI Online Retail II, customers who bought 10 Dec 2010 to 9 Dec 2011     |
++------------------+------------------+------------------+-----------------+
+| £242,648         | 3.04%            | 37 of 4,247      | 67.56%          |
+| Revenue at risk  | Share of revenue | Customers more   | Champions'      |
+| (estimate)       | at risk          | likely gone      | revenue share   |
++------------------+------------------+------------------+-----------------+
+| 05 Revenue at risk by segment         | 06 Value-risk grid (2 x 2)       |
+| (sorted bar, Hibernating gold)        | (highlight table)                |
+|                                       |                                  |
++---------------------------------------+-----------------+----------------+
+| 07 Monthly customer revenue           | Insight         | Recommendation |
+| (line, Novembers gold)                | (3 bullets)     | (3 bullets)    |
++---------------------------------------+-----------------+----------------+
+|  Source: UCI Online Retail II (CC BY 4.0) | Estimates from MBG/NBD | Taofeek Salami |
++--------------------------------------------------------------------------+
 ```
 
 ---
 
 # User Interactions
 
-- Filters
-- Highlight actions
-- Drill-down
-- Tooltips: what each sheet's tooltip shows
-- Navigation buttons
+- Filters: none.
+- Highlight actions: none.
+- Drill-down: none.
+- Tooltips: 05 shows segment, customers, revenue at risk and its share of the segment's revenue; 06 shows cell, customers, revenue, revenue at risk and whether the cell is under 100 customers; 07 shows month and customer product revenue. KPI and text sheets have no tooltip.
+- Navigation buttons: none.
 
 Tooltip settings on every sheet (`docs/house_style.md` → Tooltips): Show tooltips on, Responsive; Include command buttons off; Allow selection by category off. Keep Only and Exclude would let a viewer change what the dashboard shows, so the titles would no longer match the marks.
 
@@ -93,29 +120,30 @@ Tooltip settings on every sheet (`docs/house_style.md` → Tooltips): Show toolt
 
 # Design Notes
 
-The house style in `docs/house_style.md` sets the palette, typography (tooltips included), canvas, KPI cards, panels and chart treatment. Record here only what this dashboard adds or changes, and the reason; add a departure to the house style's Departures section too.
+House style throughout; this dashboard adds no departure.
 
 ## Colour Palette
 
-Which palette colour each element uses (for example, which mark is gold and why).
+- Gold marks the one thing each chart's title is about: Hibernating in 05, the two Novembers in 07. Every other bar and line is navy.
+- 06 shades cells by revenue at risk from white to navy; the high-value, high-risk cell is outlined in gold and labelled in text.
 
 ---
 
 ## Typography
 
-House style. Record any change and its reason.
+House style.
 
 ---
 
 ## Accessibility
 
-House style contrast ratios apply. Record how the gold mark is labelled in text, and any pair this dashboard adds.
+House style contrast ratios apply. The gold mark in 05 carries its value label in bold navy (5.52 : 1 on gold); the two November points in 07 are named in the sheet title, so the finding does not depend on colour.
 
 ---
 
 ## Layout Notes
 
-Record any layout or spacing decisions.
+The KPI row uses four equal cards. The chart area splits 55 / 45 so the segment labels in 05 fit; the commentary row keeps 07 under 05 and the two panels under 06.
 
 ---
 
@@ -123,8 +151,8 @@ Record any layout or spacing decisions.
 
 - [ ] KPIs verified against source data
 - [ ] Calculated fields validated
-- [ ] Filters tested
-- [ ] Parameters tested
+- [ ] Filters tested (none: confirm none is shown)
+- [ ] Parameters tested (none)
 - [ ] Tooltips reviewed
 - [ ] Titles and annotations completed
 - [ ] Dashboard answers the intended business question
@@ -135,22 +163,17 @@ Record any layout or spacing decisions.
 
 # Business Commentary
 
-Summarize the intended business insights and decisions this dashboard should support.
+The dashboard shows that revenue at risk is modest against the revenue base and spread across many customers with a small risk each, led by Hibernating and At risk (high value), while Champions hold most of the year's revenue. It supports protecting Champions first, a personal win-back for At risk (high value) and low-cost contact for Hibernating, with each contact tested against a control group before it is scaled.
 
 ---
 
 # Future Improvements
 
-Record ideas for future dashboard enhancements.
-
--
-
--
-
--
+- A second dashboard page with the behaviour clusters and the cohort retention table.
+- Refresh from monthly data once the model is rerun each month.
 
 ---
 
 # Notes
 
-Record implementation notes, design decisions, or other information that does not belong elsewhere.
+The workbook connects only to aggregated tables in `outputs/`; no customer-level row is published.
