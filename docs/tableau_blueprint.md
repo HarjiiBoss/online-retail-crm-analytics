@@ -13,7 +13,7 @@ The plan for the Tableau Public dashboard, agreed before it is built. The house 
 | Business Question | Which customers should the CRM team protect, win back or leave alone, and how much of the revenue base sits with customers who are probably no longer active? |
 | Audience | CRM / retention manager (primary); commercial or finance lead (secondary) |
 | Snapshot | As of 10 December 2011 (the reference date); no filters |
-| Last Updated | 2026-12-06 |
+| Last Updated | 2026-12-09 |
 
 ---
 
@@ -52,8 +52,8 @@ Every value comes from a field in the source table; none is typed.
 | 03 - KPI - Customers More Likely Gone | KPI card | How many customers are individually high risk? | `revenue_at_risk_total.csv` |
 | 04 - KPI - Champions Revenue Share | KPI card | How concentrated is value? | `rfm_segments.csv` |
 | 05 - Chart - Revenue at Risk by Segment | Sorted bar (ranking), Hibernating in gold, value label on each bar; same design as `chart_02` | Which segments hold the revenue at risk? | `revenue_at_risk_by_segment.csv` |
-| 06 - Table - Value-Risk Grid | Highlight table (Table/KPI), 2 × 2: value (top 20% / other) by risk (P(alive) below 0.5 / 0.5 or above); each cell shows revenue at risk, customers and revenue; cells under 100 customers marked. Title: "Only 37 high-risk customers; most revenue at risk is in lower-risk cells"; key line under it with the lower-risk cells' total from a calculated field and "darker = more revenue at risk" | Where do high value and high risk meet? | `revenue_at_risk_by_cell.csv` |
-| 07 - Chart - Monthly Customer Revenue | Line (change over time), both Novembers in gold, December 2011 left out; same design as `chart_06`. Subtitle: "Customer product revenue by month, Dec 2009 to Nov 2011 (full months only)" | When in the year is revenue highest? | `kpi_by_month.csv` |
+| 06 - Chart - Monthly Customer Revenue | Line (change over time), both Novembers in gold, December 2011 left out; same design as `chart_06`. Subtitle: "Customer product revenue by month, Dec 2009 to Nov 2011 (full months only)" | When in the year is revenue highest? | `kpi_by_month.csv` |
+| 07 - Table - Value-Risk Grid | Highlight table (Table/KPI), 2 × 2: value (top 20% / other) by risk (P(alive) below 0.5 / 0.5 or above); each cell shows revenue at risk, customers and revenue; cells under 100 customers marked. Title: "Only 37 high-risk customers; most revenue at risk is in lower-risk cells"; key line under it with the lower-risk cells' total from a calculated field and "darker = more revenue at risk" | Where do high value and high risk meet? | `revenue_at_risk_by_cell.csv` |
 | 08 - Text - Insight 1 to 08 - Text - Insight 3 | Three one-line text worksheets, each built from calculated fields in one source table, stacked in the insight panel | What does the data say? | `revenue_at_risk_total.csv`, `revenue_at_risk_by_segment.csv`, `rfm_segments.csv` |
 
 The recommendation panel holds actions from the RFM segment map and no figures. Any figure in either panel comes from a calculated field, never from typed text (Chart Integrity).
@@ -94,11 +94,11 @@ Fixed size, 1366 × 768 px (`docs/house_style.md` → Dashboard Canvas and Layou
 | (upper bound)    | at risk          | mers more likely | revenue share   |
 |                  |                  | gone             |                 |
 +------------------+------------------+------------------+-----------------+
-| 05 Revenue at risk by segment         | 06 Value-risk grid (2 x 2)       |
+| 05 Revenue at risk by segment         | 07 Value-risk grid (2 x 2)       |
 | (sorted bar, Hibernating gold)        | (highlight table)                |
 |                                       |                                  |
 +---------------------------------------+-----------------+----------------+
-| 07 Monthly customer revenue           | Insight         | Recommendation |
+| 06 Monthly customer revenue           | Insight         | Recommendation |
 | (line, Novembers gold)                | (3 bullets)     | (3 bullets)    |
 +---------------------------------------+-----------------+----------------+
 | Source: UCI Online Retail II (CC BY 4.0) | Revenue at risk is an upper bound; estimates from MBG/NBD |
@@ -112,7 +112,7 @@ Fixed size, 1366 × 768 px (`docs/house_style.md` → Dashboard Canvas and Layou
 - Filters: none.
 - Highlight actions: none.
 - Drill-down: none.
-- Tooltips: 05 shows segment, customers, revenue at risk and its share of the segment's revenue; 06 shows cell, customers, revenue, revenue at risk and whether the cell is under 100 customers; 07 shows month and customer product revenue. KPI and text sheets have no tooltip.
+- Tooltips: 05 shows segment, customers, revenue at risk and its share of the segment's revenue; 07 shows cell, customers, revenue, revenue at risk and whether the cell is under 100 customers; 06 shows month and customer product revenue. KPI and text sheets have no tooltip.
 - Navigation buttons: none.
 
 Tooltip settings on every sheet (`docs/house_style.md` → Tooltips): Show tooltips on, Responsive; Include command buttons off; Allow selection by category off. Keep Only and Exclude would let a viewer change what the dashboard shows, so the titles would no longer match the marks.
@@ -125,8 +125,8 @@ House style throughout; this dashboard adds no departure.
 
 ## Colour Palette
 
-- Gold marks the one thing each chart's title is about: Hibernating in 05, the two Novembers in 07. Every other bar and line is navy.
-- 06 shades cells by revenue at risk from white to navy (key line: "darker = more revenue at risk"); the two lower-risk cells, which the title is about, are outlined in gold and their total is stated in the key line.
+- Gold marks the one thing each chart's title is about: Hibernating in 05, the two Novembers in 06. Every other bar and line is navy.
+- 07 shades cells by revenue at risk from white to navy (key line: "darker = more revenue at risk"); the two lower-risk cells, which the title is about, are outlined in gold and their total is stated in the key line.
 
 ---
 
@@ -138,13 +138,13 @@ House style.
 
 ## Accessibility
 
-House style contrast ratios apply. The gold mark in 05 carries its value label in bold navy (5.52 : 1 on gold); the two November points in 07 are named in the sheet title, so the finding does not depend on colour.
+House style contrast ratios apply. The gold mark in 05 carries its value label in bold navy (5.52 : 1 on gold); the two November points in 06 are named in the sheet title, so the finding does not depend on colour.
 
 ---
 
 ## Layout Notes
 
-The KPI row uses four equal cards. The chart area splits 55 / 45 so the segment labels in 05 fit; the commentary row keeps 07 under 05 and the two panels under 06.
+The KPI row uses four equal cards. The chart area splits 55 / 45 so the segment labels in 05 fit; the commentary row keeps 06 under 05 and the two panels under 07.
 
 ---
 
