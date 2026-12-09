@@ -101,7 +101,7 @@ From top to bottom:
 | Allow selection by category | Off | Same reason |
 | Background | Default white | Navy and text colour both meet the contrast ratio on white |
 
-The first line names the mark (bold, navy); the lines under it give its values (light, text colour). Fields shown in a tooltip must be on that sheet's marks card.
+The first line names the mark (Tableau Bold, navy). On the lines under it, each label is Tableau Light in text colour and each value is Tableau Bold in navy, so the figure a viewer hovers for stands out. Fields shown in a tooltip must be on that sheet's marks card.
 
 ---
 
@@ -122,4 +122,6 @@ All text meets the WCAG AA ratio of 4.5 : 1.
 
 # Departures
 
-None.
+| Date | Element | Change | Reason |
+|------|---------|--------|--------|
+| 2026-12-09 | Tooltip values | Values in Tableau Bold navy instead of Tableau Light text colour; labels stay Tableau Light text colour | Matches the Project 8 dashboard and Tableau's default tooltip, which bolds values; the value is what a viewer hovers for |
