@@ -42,9 +42,11 @@ The notebook reads this table by the names in the first column; keep the names a
 | Axis labels | Tableau Light | 8 pt | text |
 | Data labels, table text | Tableau Light | 9 pt | text |
 | Tooltip, first line | Tableau Bold | 9 pt | navy |
-| Tooltip, other lines | Tableau Light | 9 pt | text |
+| Tooltip, labels | Tableau Light | 9 pt | text |
+| Tooltip, values | Tableau Bold | 9 pt | navy |
 | Panel heading | Tableau Bold | 11 pt | gold |
 | Panel text | Tableau Light | 9 pt | blue-grey |
+| Panel figures | Tableau Bold | 9 pt | blue-grey |
 | Footer | Tableau Light | 8 pt | text, right-aligned |
 
 One font family (Tableau Bold and Tableau Light). No text below 8 pt.
@@ -82,6 +84,7 @@ From top to bottom:
 ## Insight and Recommendation Panels
 
 - Navy background, gold heading, blue-grey text, three bullets at most.
+- A figure in a bullet is Tableau Bold, the words around it Tableau Light, both blue-grey, so the figure stands out without a new colour.
 - No typed figures: a figure in a panel comes from a calculated field (Chart Integrity).
 
 ## Chart Treatment
@@ -125,3 +128,4 @@ All text meets the WCAG AA ratio of 4.5 : 1.
 | Date | Element | Change | Reason |
 |------|---------|--------|--------|
 | 2026-12-09 | Tooltip values | Values in Tableau Bold navy instead of Tableau Light text colour; labels stay Tableau Light text colour | Matches the Project 8 dashboard and Tableau's default tooltip, which bolds values; the value is what a viewer hovers for |
+| 2026-12-09 | Panel figures | Figures in insight bullets in Tableau Bold blue-grey instead of Tableau Light | Same pattern as the tooltip values: the figure is what the reader looks for; colour stays blue-grey for contrast on navy |
