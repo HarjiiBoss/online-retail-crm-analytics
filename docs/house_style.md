@@ -129,3 +129,4 @@ All text meets the WCAG AA ratio of 4.5 : 1.
 |------|---------|--------|--------|
 | 2026-12-09 | Tooltip values | Values in Tableau Bold navy instead of Tableau Light text colour; labels stay Tableau Light text colour | Matches the Project 8 dashboard and Tableau's default tooltip, which bolds values; the value is what a viewer hovers for |
 | 2026-12-09 | Panel figures | Figures in insight bullets in Tableau Bold blue-grey instead of Tableau Light | Same pattern as the tooltip values: the figure is what the reader looks for; colour stays blue-grey for contrast on navy |
+| 2026-12-09 | Gold mark on 07 (value-risk grid) | No gold mark; the key line states the lower-risk column's total instead of a gold outline on its two cells | A highlight table's cells are already shaded navy by revenue at risk, and a floating outline does not stay fixed to the cells; the key line carries the finding as a figure from a field |

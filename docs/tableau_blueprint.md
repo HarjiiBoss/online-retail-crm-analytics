@@ -126,7 +126,7 @@ House style throughout; this dashboard adds no departure.
 ## Colour Palette
 
 - Gold marks the one thing each chart's title is about: Hibernating in 05, the two Novembers in 06. Every other bar and line is navy.
-- 07 shades cells by revenue at risk from white to navy (key line: "darker = more revenue at risk"); the two lower-risk cells, which the title is about, are outlined in gold and their total is stated in the key line.
+- 07 shades cells by revenue at risk from white to navy and has no gold mark. The two lower-risk cells, which the title is about, are named by their column in the key line, which states their total: "Lower-risk column: [Lower Risk Revenue at Risk] of [Total Revenue at Risk] at risk · darker = more revenue at risk".
 
 ---
 
