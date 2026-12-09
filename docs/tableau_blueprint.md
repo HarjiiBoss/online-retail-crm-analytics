@@ -13,6 +13,7 @@ The plan for the Tableau Public dashboard, agreed before it is built. The house 
 | Business Question | Which customers should the CRM team protect, win back or leave alone, and how much of the revenue base sits with customers who are probably no longer active? |
 | Audience | CRM / retention manager (primary); commercial or finance lead (secondary) |
 | Snapshot | As of 10 December 2011 (the reference date); no filters |
+| Published | [Tableau Public](https://public.tableau.com/views/RevenueatRiskOnlineRetailCRM/DB01-RevenueatRisk) |
 | Last Updated | 2026-12-09 |
 
 ---
@@ -54,7 +55,7 @@ Every value comes from a field in the source table; none is typed.
 | 05 - Chart - Revenue at Risk by Segment | Sorted bar (ranking), Hibernating in gold, value label on each bar; same design as `chart_02` | Which segments hold the revenue at risk? | `revenue_at_risk_by_segment.csv` |
 | 06 - Chart - Monthly Customer Revenue | Line (change over time), both Novembers in gold, December 2011 left out; same design as `chart_06`. Subtitle: "Customer product revenue by month, Dec 2009 to Nov 2011 (full months only)" | When in the year is revenue highest? | `kpi_by_month.csv` |
 | 07 - Table - Value-Risk Grid | Highlight table (Table/KPI), 2 × 2: value (top 20% / other) by risk (P(alive) below 0.5 / 0.5 or above); each cell shows revenue at risk, customers and revenue; cells under 100 customers marked. Title: "Only 37 high-risk customers; most revenue at risk is in lower-risk cells"; key line under it with the lower-risk cells' total from a calculated field and "darker = more revenue at risk" | Where do high value and high risk meet? | `revenue_at_risk_by_cell.csv` |
-| 08 - Text - Insight 1 to 08 - Text - Insight 3 | Three one-line text worksheets, each built from calculated fields in one source table, stacked in the insight panel | What does the data say? | `revenue_at_risk_total.csv`, `revenue_at_risk_by_segment.csv`, `rfm_segments.csv` |
+| 08a - Text - Insight 1 to 08c - Text - Insight 3 | Three text worksheets, one bullet each, each built from calculated fields in one source table, stacked in the insight panel | What does the data say? | `revenue_at_risk_total.csv`, `revenue_at_risk_by_segment.csv`, `rfm_segments.csv` |
 
 The recommendation panel holds actions from the RFM segment map and no figures. Any figure in either panel comes from a calculated field, never from typed text (Chart Integrity).
 
@@ -87,7 +88,8 @@ Fixed size, 1366 × 768 px (`docs/house_style.md` → Dashboard Canvas and Layou
 ```text
 +--------------------------------------------------------------------------+
 | Revenue at Risk: Online Retail CRM                                       |
-| UCI Online Retail II, customers who bought 10 Dec 2010 to 9 Dec 2011     |
+| UCI Online Retail II · customers who bought 10 Dec 2010 to 9 Dec 2011 ·  |
+| snapshot as of 10 Dec 2011                                               |
 +------------------+------------------+------------------+-----------------+
 | £242,648         | 3.04%            | 37 of 4,247      | 67.56%          |
 | Revenue at risk  | Share of revenue | Past-year custo- | Champions'      |
@@ -101,7 +103,9 @@ Fixed size, 1366 × 768 px (`docs/house_style.md` → Dashboard Canvas and Layou
 | 06 Monthly customer revenue           | Insight         | Recommendation |
 | (line, Novembers gold)                | (3 bullets)     | (3 bullets)    |
 +---------------------------------------+-----------------+----------------+
-| Source: UCI Online Retail II (CC BY 4.0) | Revenue at risk is an upper bound; estimates from MBG/NBD |
+| Source: UCI Online Retail II (CC BY 4.0) · Revenue at risk and           |
+| P(alive) are estimates from the MBG/NBD model; revenue at risk is an     |
+| upper bound · Taofeek Salami                                             |
 +--------------------------------------------------------------------------+
 ```
 
@@ -115,13 +119,13 @@ Fixed size, 1366 × 768 px (`docs/house_style.md` → Dashboard Canvas and Layou
 - Tooltips: 05 shows segment, customers, revenue at risk and its share of the segment's revenue; 07 shows cell, customers, revenue, revenue at risk and whether the cell is under 100 customers; 06 shows month and customer product revenue. KPI and text sheets have no tooltip.
 - Navigation buttons: none.
 
-Tooltip settings on every sheet (`docs/house_style.md` → Tooltips): Show tooltips on, Responsive; Include command buttons off; Allow selection by category off. Keep Only and Exclude would let a viewer change what the dashboard shows, so the titles would no longer match the marks.
+Tooltip settings on every sheet with a tooltip (05, 06, 07; `docs/house_style.md` → Tooltips): Show tooltips on, Responsive; Include command buttons off; Allow selection by category off. Keep Only and Exclude would let a viewer change what the dashboard shows, so the titles would no longer match the marks.
 
 ---
 
 # Design Notes
 
-House style throughout; this dashboard adds no departure.
+House style throughout, with four departures recorded in `docs/house_style.md` → Departures: tooltip values in Tableau Bold navy, panel figures in Tableau Bold blue-grey, no gold mark on 07, and the layout of rows 2 and 3.
 
 ## Colour Palette
 
