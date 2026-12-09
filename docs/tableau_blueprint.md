@@ -13,7 +13,7 @@ The plan for the Tableau Public dashboard, agreed before it is built. The house 
 | Business Question | Which customers should the CRM team protect, win back or leave alone, and how much of the revenue base sits with customers who are probably no longer active? |
 | Audience | CRM / retention manager (primary); commercial or finance lead (secondary) |
 | Snapshot | As of 10 December 2011 (the reference date); no filters |
-| Published | [Tableau Public](https://public.tableau.com/views/RevenueatRiskOnlineRetailCRM/DB01-RevenueatRisk) |
+| Published | [Tableau Public](https://public.tableau.com/app/profile/taofeek.salami/viz/RevenueatRiskOnlineRetailCRM/DB01-RevenueatRisk) |
 | Last Updated | 2026-12-09 |
 
 ---
