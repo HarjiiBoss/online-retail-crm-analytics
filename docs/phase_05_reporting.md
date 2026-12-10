@@ -138,7 +138,7 @@ The project is complete only when:
 
 - [x] `tools/check_figures.py` passes on README, project page and executive summary
 - [x] `python3 tools/check_publication.py` passes: no template comments or placeholders left, no local paths, no private notes, no unused scaffolding in the repository
-- [ ] `docs/published_surfaces.md` filled in, each surface checked and dated (after the merge, when the repository is public)
+- [x] `docs/published_surfaces.md` filled in, each surface checked and dated (project page, dashboard, portfolio card and profile README on 2026-12-10; resume and social posts added when made)
 
 ## Documentation
 
