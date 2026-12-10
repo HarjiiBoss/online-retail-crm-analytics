@@ -154,15 +154,15 @@ The KPI row uses four equal cards. The chart area splits 55 / 45 so the segment 
 
 # Validation Checklist
 
-- [ ] KPIs verified against source data
-- [ ] Calculated fields validated
-- [ ] Filters tested (none: confirm none is shown)
-- [ ] Parameters tested (none)
-- [ ] Tooltips reviewed
-- [ ] Titles and annotations completed
-- [ ] Dashboard answers the intended business question
-- [ ] Performance acceptable
-- [ ] Ready for publication
+- [x] KPIs verified against source data (every figure from a field, checked against `outputs/`; `check_twbx.py` passes)
+- [x] Calculated fields validated
+- [x] Filters tested (none: confirm none is shown)
+- [x] Parameters tested (none)
+- [x] Tooltips reviewed
+- [x] Titles and annotations completed
+- [x] Dashboard answers the intended business question
+- [x] Performance acceptable (the workbook reads only small aggregated tables)
+- [x] Ready for publication
 
 ---
 
