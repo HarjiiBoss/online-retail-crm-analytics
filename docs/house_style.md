@@ -42,9 +42,11 @@ The notebook reads this table by the names in the first column; keep the names a
 | Axis labels | Tableau Light | 8 pt | text |
 | Data labels, table text | Tableau Light | 9 pt | text |
 | Tooltip, first line | Tableau Bold | 9 pt | navy |
-| Tooltip, other lines | Tableau Light | 9 pt | text |
+| Tooltip, labels | Tableau Light | 9 pt | text |
+| Tooltip, values | Tableau Bold | 9 pt | navy |
 | Panel heading | Tableau Bold | 11 pt | gold |
 | Panel text | Tableau Light | 9 pt | blue-grey |
+| Panel figures | Tableau Bold | 9 pt | blue-grey |
 | Footer | Tableau Light | 8 pt | text, right-aligned |
 
 One font family (Tableau Bold and Tableau Light). No text below 8 pt.
@@ -82,6 +84,7 @@ From top to bottom:
 ## Insight and Recommendation Panels
 
 - Navy background, gold heading, blue-grey text, three bullets at most.
+- A figure in a bullet is Tableau Bold, the words around it Tableau Light, both blue-grey, so the figure stands out without a new colour.
 - No typed figures: a figure in a panel comes from a calculated field (Chart Integrity).
 
 ## Chart Treatment
@@ -101,7 +104,7 @@ From top to bottom:
 | Allow selection by category | Off | Same reason |
 | Background | Default white | Navy and text colour both meet the contrast ratio on white |
 
-The first line names the mark (bold, navy); the lines under it give its values (light, text colour). Fields shown in a tooltip must be on that sheet's marks card.
+The first line names the mark (Tableau Bold, navy). On the lines under it, each label is Tableau Light in text colour and each value is Tableau Bold in navy, so the figure a viewer hovers for stands out. Fields shown in a tooltip must be on that sheet's marks card.
 
 ---
 
@@ -122,4 +125,9 @@ All text meets the WCAG AA ratio of 4.5 : 1.
 
 # Departures
 
-None.
+| Date | Element | Change | Reason |
+|------|---------|--------|--------|
+| 2026-12-09 | Tooltip values | Values in Tableau Bold navy instead of Tableau Light text colour; labels stay Tableau Light text colour | Matches the Project 8 dashboard and Tableau's default tooltip, which bolds values; the value is what a viewer hovers for |
+| 2026-12-09 | Panel figures | Figures in insight bullets in Tableau Bold blue-grey instead of Tableau Light | Same pattern as the tooltip values: the figure is what the reader looks for; colour stays blue-grey for contrast on navy |
+| 2026-12-09 | Gold mark on 07 (value-risk grid) | No gold mark; the key line states the lower-risk column's total instead of a gold outline on its two cells | A highlight table's cells are already shaded navy by revenue at risk, and a floating outline does not stay fixed to the cells; the key line carries the finding as a figure from a field |
+| 2026-12-09 | Layout rows 2 and 3 | Row 2 holds the main chart (05) and the table (07) side by side; row 3 holds the supporting chart (06) and the two panels, instead of two charts in row 2 and the table in row 3 | The grid answers the KPI row's question (where the revenue at risk sits by value and risk), so it sits beside the main chart; the monthly chart is context and sits with the panels |

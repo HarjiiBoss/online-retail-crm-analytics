@@ -59,7 +59,7 @@ Thumbs.db
 # --------------------------------------------------
 *.sqlite
 *.db
-# DuckDB database and write-ahead log: hold every row of the data (SQL engine: DuckDB)
+# DuckDB database and write-ahead log: they hold every row of the data
 *.duckdb
 *.duckdb.wal
 
@@ -69,18 +69,13 @@ Thumbs.db
 data/raw/*
 data/processed/*
 
-!data/raw/.gitkeep
-!data/processed/.gitkeep
-
-# Private study notes never go into a project repository (Playbook Part V → Public and Private Content)
+# Private study notes stay out of the repository
 learning_notes*.md
 docs/learning_notes*.md
 
-# Provenance files from the Dataset Library are committed; the data files are not
+# The source note and checksum are committed; the data file is not
 !data/raw/SOURCE.txt
 !data/raw/SHA256SUMS.txt
-# Warehouse sources (new_project.py --source bigquery): the table snapshot is committed instead
-!data/raw/WAREHOUSE_SNAPSHOT.csv
 
 # --------------------------------------------------
 # Outputs

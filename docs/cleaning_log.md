@@ -1,7 +1,5 @@
 # Cleaning Log
 
-<!-- This document records every significant data cleaning decision made throughout the project. It should be updated continuously during **Phase 1 — Data Loading, Cleaning & Exploration** to ensure transparency, reproducibility, and analytical defensibility. -->
-
 ---
 
 # Dataset Information
@@ -43,8 +41,6 @@ Cleaning decisions should preserve analytical evidence whenever possible.
 
 # Missing Value Treatment
 
-Document how missing values were handled.
-
 | Variable | Missing (%) | Method Used | Justification |
 |----------|-------------|-------------|---------------|
 | Customer ID | 22.77% of lines (243,007) | Kept as missing; lines stay in business totals and are left out of customer analyses | No other column identifies the customer; imputing an ID would invent customers (Analysis Rules → Customer population) |
@@ -54,8 +50,6 @@ Document how missing values were handled.
 
 # Duplicate Records
 
-Document duplicate observations and how they were addressed.
-
 | Dataset / Table | Duplicate Count | Action Taken | Justification |
 |-----------------|-----------------|--------------|---------------|
 | `raw_lines`, 2009-2010 sheet, 1 to 9 December 2010 | 22,523 lines also held in the 2010-2011 sheet | Flagged `overlap_copy` | Same days held in both sheets |
@@ -64,8 +58,6 @@ Document duplicate observations and how they were addressed.
 ---
 
 # Data Type Corrections
-
-Record variables whose data types were modified.
 
 | Variable | Original Type | New Type | Reason |
 |----------|---------------|----------|--------|
@@ -78,27 +70,21 @@ Record variables whose data types were modified.
 
 # Category Standardization
 
-Document category cleaning and standardization.
-
 | Variable | Original Value(s) | Standardized Value | Reason |
 |----------|-------------------|--------------------|--------|
-| | | | |
+| Country (customer table) | 13 of 5,942 customers have lines in two countries | The country of the customer's first purchase | One country per customer (Analysis Rules → Customer country) |
 
 ---
 
 # Outlier Treatment
 
-Record all decisions involving extreme observations.
-
 | Variable | Detection Method | Action Taken | Justification | Notes |
 |----------|------------------|--------------|---------------|------|
-| | | | | |
+| Quantity and price (product lines) | Percentiles: quantity median 3, 99.9th percentile 500; price median 2.10, 99.9th percentile 35.75 | None; kept unchanged | The two largest quantities, 80,995 and 74,215 units, each have a cancellation of the same quantity by the same customer and product, so they net out; other large values are kept as recorded | The largest customers are flagged and tested in the sensitivity checks (Analysis Rules → Largest customers) |
 
 ---
 
 # Feature Corrections
-
-Record corrections made to incorrect or inconsistent values.
 
 | Variable | Issue | Action Taken | Justification |
 |----------|-------|--------------|---------------|
@@ -108,8 +94,6 @@ Record corrections made to incorrect or inconsistent values.
 
 # Records Removed
 
-If rows were removed, document the decision.
-
 | Reason | Rows Removed | Percentage | Justification |
 |--------|--------------|------------|---------------|
 | None | 0 | 0% | Every raw line stays in `clean_lines`; copies, reversed pairs and non-product lines are flagged and left out by the rules that use them |
@@ -118,17 +102,13 @@ If rows were removed, document the decision.
 
 # Variables Removed
 
-If variables were excluded from the analysis, document why.
-
 | Variable | Reason for Removal | Impact on Analysis |
 |----------|--------------------|--------------------|
-| | | |
+| None | Every raw column stays in `clean_lines`, typed | None |
 
 ---
 
 # Data Quality Findings
-
-Record important observations discovered during cleaning that may represent business or operational issues rather than data errors.
 
 - The two sheets of the source file both hold 1 to 9 December 2010, line for line.
 - Six "A" invoices are bad-debt adjustments (stock code B) with no Customer ID.
@@ -156,10 +136,3 @@ Confirm that cleaning did not introduce unintended changes.
 - Phase 1 Documentation
 - Project Glossary
 
----
-
-# Notes
-
-Record any additional observations or decisions related to data preparation that are not captured elsewhere.
-
----

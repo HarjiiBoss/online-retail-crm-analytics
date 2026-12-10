@@ -9,7 +9,7 @@ Last Updated : 2026-12-05
 Phase        : Phase 4 - Advanced Analytics & Modelling
 Purpose      : Build the inputs for the purchase and spend models, the value-risk
                grid and the clustering, from the Phase 2 tables.
-Status       : Draft
+Status       : Final
 
 Business Question
 -----------------
@@ -173,7 +173,7 @@ GROUP BY customer_id;
 --                      CEIL(customers * 20 / 100), computed in whole numbers
 --    revenue_at_risk : (1 - P(alive)) x net customer revenue in the RFM window
 --                      (Revenue at risk rule)
---    Reads customer_model_scores, written by the notebook in group 2.
+--    Reads customer_model_scores, written by notebooks/04_modelling.ipynb before this step.
 -- =============================================================================
 CREATE OR REPLACE TABLE value_risk_grid AS
 WITH population AS (

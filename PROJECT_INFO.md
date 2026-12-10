@@ -1,7 +1,5 @@
 # Online Retail CRM Analytics: Segmentation, Retention & Customer Value
 
-<!-- Project charter. This is the one place where the Phase 0 scoping decisions are recorded: business question, hypotheses, metrics, decision rules, scope, risks and assumptions. Other documents link here instead of repeating them. -->
-
 ---
 
 # Project Overview
@@ -13,10 +11,10 @@
 | Industry | E-commerce |
 | Analytics Domain | CRM Analytics |
 | Project Type | Portfolio Project |
-| Status | Phase 4 complete |
+| Status | Complete |
 | Author | Taofeek Salami |
 | Date Created | 2026-12-04 |
-| Last Updated | 2026-12-05 |
+| Last Updated | 2026-12-10 |
 
 ---
 
@@ -30,7 +28,7 @@ This is a portfolio project. The stakeholders are the roles that would normally 
 
 # Business Problem
 
-The business is an online retailer whose customers, many of them wholesalers according to the dataset's documentation, have no contract to cancel: they stop ordering without notice. To direct retention and win-back effort, the CRM team needs to know which customers are probably no longer active, which valuable customers are at risk, and how much revenue depends on customers who may already be lost.
+The business is an online retailer. Many of the retailer's customers are wholesalers, according to the dataset's documentation. Customers have no contract to cancel, so they may stop ordering without notice. To direct retention and win-back effort, the CRM team needs to know which customers are probably no longer active, which valuable customers are at risk, and how much revenue depends on customers who may already be lost.
 
 ---
 
@@ -55,8 +53,6 @@ Which customers should the CRM team protect, win back or leave alone, and how mu
 ---
 
 # Analysis Rules
-
-<!-- For observational projects (no randomised change), in place of Decision Rules above. Set before any query or notebook returns outcome data (Playbook Part II, Phase 0 → Analysis Rules for Observational Projects). Typical rules: minimum segment size, how many comparisons are corrected and how, the size of difference worth acting on. Every rule has its reason; a judgement call is stated as one. Delete this section for experiments. -->
 
 Set before any outcome data was examined.
 
@@ -181,16 +177,16 @@ The actions are standard CRM practice, not findings; Phase 2 reports each segmen
 
 # Expected Deliverables
 
-- [ ] README
-- [ ] Executive Summary
-- [ ] SQL Scripts
-- [ ] Python Notebooks
-- [ ] Dashboard
-- [ ] Presentation
-- [ ] Data Dictionary
-- [ ] Cleaning Log
-- [ ] Assumption Register
-- [ ] Project Glossary
+- [x] README
+- [x] Executive Summary
+- [x] SQL Scripts
+- [x] Python Notebooks
+- [x] Dashboard
+- [x] Presentation
+- [x] Data Dictionary
+- [x] Cleaning Log
+- [x] Assumption Register
+- [x] Project Glossary
 
 ---
 
@@ -223,8 +219,6 @@ The actions are standard CRM practice, not findings; Phase 2 reports each segmen
 | Inactive customer rate (secondary) | How many customers have been silent longer than T, the gap that 9 in 10 repeat customers' usual gaps fall within | Rule-based; T from repeat customers' median gaps, 90th percentile; 75th and 95th as sensitivity checks |
 | Net customer revenue (supporting) | What a customer spent, after cancellations | RFM monetary value, value-risk grid value, base of revenue at risk |
 | Order value (supporting, model input) | The value of one purchase | Gamma-Gamma input only: each customer's mean over repeat purchases |
-
-<!-- For each metric, add a block answering the ten questions of the Business Metric Design Framework (Playbook Principle 6). Phase 2 checks the unit, denominator and time window. -->
 
 ## Revenue at risk (primary)
 
@@ -392,7 +386,7 @@ This table is the Phase 0 snapshot. Validation results are tracked in [docs/assu
 - [x] Phase 2 — Business Analysis
 - [x] Phase 3 — Analytical Method Selection
 - [x] Phase 4 — Advanced Analytics & Modelling
-- [ ] Phase 5 — Reporting, Communication & Publication
+- [x] Phase 5 — Reporting, Communication & Publication
 
 ---
 

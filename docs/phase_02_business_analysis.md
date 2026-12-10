@@ -18,8 +18,6 @@ This document records what was done and found during Phase 2: the KPI baseline, 
 
 # Work Done
 
-<!-- One row per analysis step, so a reviewer can find the evidence behind every number. Say which tables the queries run against and which totals were checked against Phase 1. -->
-
 | Step | Query | Notebook | Purpose |
 |------|-------|----------|---------|
 | 1. Analysis dates and purchase days | `sql/02_business_analysis.sql` step 1 | `03_business_analysis.ipynb` | Reference date and RFM window from the data; one row per purchase (customer-day). Purchase rows (32,717) and their value match the Phase 1 customer table |
@@ -40,8 +38,6 @@ This document records what was done and found during Phase 2: the KPI baseline, 
 ---
 
 # Findings
-
-<!-- One subsection per business question from PROJECT_INFO.md. Each finding gives the figure with its numerator and denominator, read from an output (Figures in Text). Describe, do not explain causes: "lower than", not "because". Segment, trend and unexpected observations go under the question they bear on. -->
 
 ## How is revenue spread across customers, and how concentrated is it?
 
@@ -104,15 +100,11 @@ Sources: `outputs/inactivity_thresholds.csv`, `inactive_rates.csv`, `inactive_by
 
 # Charts
 
-<!-- Each kept chart, with the finding its title states. Its relationship and chart type go in docs/charts.md (Chart Selection). -->
-
 No chart is kept in Phase 2. The charts in `notebooks/03_business_analysis.ipynb` are exploratory; kept charts are drawn in Phase 5 from the saved outputs.
 
 ---
 
 # Initial Recommendations
-
-<!-- What the evidence so far points to, stated as descriptive leads (which step, which data check), not as tested conclusions. -->
 
 - **Protect the Champions and the largest accounts.** 993 Champions hold 67.56% of the year's net customer revenue, and the top 1% of customers hold 31.22% of full-period revenue (steps 4 and 8). Losing a few of them would move revenue more than any other group; the commercial lead owns the largest accounts in the segment map.
 - **Prioritise the At risk (high value) segment for personal win-back.** 224 customers with £486,098.26 of the year's revenue and a median of 101 days since their last purchase (step 8). Whether they are still active is not known from the rule; P(alive) in Phase 4 ranks them.
@@ -125,8 +117,6 @@ No chart is kept in Phase 2. The charts in `notebooks/03_business_analysis.ipynb
 
 # Questions for Phase 3
 
-<!-- Questions the descriptive results cannot answer, which Phase 3 chooses methods for. -->
-
 - **How likely is each customer to still be active, and what will they spend?** The inactive rule is a yes/no cut at 281 days that treats a customer just past T and one silent for two years the same. A probability (P(alive)) and expected purchases need a purchase model (MBG/NBD as planned, with Gamma-Gamma for spend), checked on the holdout against the pass mark.
 - **Does the autumn peak break the purchase model's steady-rate assumption (A-007)?** The monthly baseline and the cohort cells both show it; the holdout (June to December 2011) includes the peak, so the pass mark tests whether predictions survive it.
 - **Do behaviour-based clusters find groups that RFM misses?** RFM cuts fixed scores on three measures; k-means on purchases, order value, recency and tenure can show whether the same customers group together without the cut-offs.
@@ -135,8 +125,6 @@ No chart is kept in Phase 2. The charts in `notebooks/03_business_analysis.ipynb
 ---
 
 # Limitations
-
-<!-- Limits on how the Phase 2 results can be read: data coverage, quality issues carried from Phase 1, measurement, and anything the descriptive comparisons do not account for. -->
 
 - 13.49% of valid product revenue has no Customer ID and is outside every customer metric, so customer totals understate business revenue.
 - The data starts on 1 December 2009, so customers who bought before then appear as new in the first months; repeat rates and customer counts for those months cannot show earlier history.
@@ -156,8 +144,6 @@ No chart is kept in Phase 2. The charts in `notebooks/03_business_analysis.ipynb
 ---
 
 # Methods Explained
-
-<!-- The reasoning behind this phase's choices, written for a reviewer such as a hiring manager or a client's analyst (Playbook Part V → Reasoning in the Project Files). One block per method, rule or definition; state each point once, plainly. This is a decision record, not a tutorial: background on how a method works belongs in analyst-knowledge-base. Delete the example block if the phase used none. -->
 
 ### Windows and denominators for the KPI baseline
 
@@ -205,8 +191,6 @@ No chart is kept in Phase 2. The charts in `notebooks/03_business_analysis.ipynb
 
 # AI Assistance
 
-<!-- Principle 9: record which parts of this phase an AI tool drafted or wrote, and how each was checked against the files or outputs. One row per part; write "None" if no AI tool was used. -->
-
 | Part | What the AI tool did | How it was checked |
 |------|----------------------|--------------------|
 | `sql/02_business_analysis.sql` steps 1 to 8 and `notebooks/03_business_analysis.ipynb`, group 1 | Wrote the SQL and the notebook cells; ran them on a small made-up table before the author ran them | The author ran the notebook from a restarted kernel; the plausibility checks against the Phase 1 customer table and line roles passed; figures are quoted from the saved outputs |
@@ -238,7 +222,5 @@ Proceed only when:
 ---
 
 # Phase Outcome
-
-<!-- Two to four sentences: what Phase 2 found and which questions go to Phase 3. -->
 
 Revenue is concentrated: the top 1% of customers hold 31.22% of full-period net customer revenue, and the 993 Champions hold 67.56% of the past year's. The inactivity threshold is 281 days, and 31.85% of customers are past it, 60.95% of one-time buyers against 20.23% of repeat customers. Monthly revenue and cohort retention are highest from September to November in both years, a risk to the purchase model's steady-rate assumption. Phase 3 chooses methods for the questions this work cannot answer: each customer's probability of still being active and expected spend, whether clusters find groups RFM misses, and how much revenue sits with customers of high value and high risk.

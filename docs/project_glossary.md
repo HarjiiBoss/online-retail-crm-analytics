@@ -31,6 +31,10 @@ Terms used in this project's documentation, code and findings. Definitions are w
 | Warm-up customers | Dataset | Customers whose first purchase falls in December 2009 to February 2010 | May have bought before the data starts |
 | Clean layer | Technical | `clean_lines`: every raw line, typed and flagged | Built by `sql/01_data_preparation.sql` |
 | Raw layer | Technical | `raw_lines`: the file as read, every value as text with its arrival type | Never edited |
+| House style | Technical | The colours, fonts, canvas and tooltip rules shared by the dashboard and the report charts | `docs/house_style.md` |
+| Departure | Technical | A dated, recorded change from the house style, with its reason | Four in this project |
+| Highlight table | Technical | A table whose cells are shaded by a value; used for the value-risk grid | Darker = more revenue at risk |
+| Upper bound | Business | The largest a figure can be under its assumptions; revenue at risk assumes none of a gone customer's recent revenue comes back | A-009 |
 | Adjusted Rand index (ARI) | Analytical | Agreement between two groupings of the same customers, corrected for chance: 1 is identical, about 0 is chance | Used for k-means stability and to compare clusters with RFM |
 | Calibration period | Analytical | 1 December 2009 to 9 June 2011, the purchases the model is fitted on before the holdout check | — |
 | Expected order value | Analytical | Gamma-Gamma's estimate of a customer's spend per purchase, between their own average and the population mean | One-time buyers get the population mean |

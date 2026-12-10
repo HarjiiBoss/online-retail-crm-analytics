@@ -18,8 +18,6 @@ This document records the methods chosen for Phase 4 and why. Four questions rem
 
 # Timing of These Choices
 
-<!-- When the methods were chosen relative to the Phase 2 results, and which rules were already fixed in Phase 0 and are not changed here. Choose the standard method for the type of data, not one selected for the result. -->
-
 The methods, their settings, the holdout pass mark, the Gamma-Gamma check, the grid cut-offs, the rule for choosing k and every sensitivity check were fixed in PROJECT_INFO.md → Analysis Rules and committed on 4 December 2026, before the data file was opened (see [phase_00_setup.md](phase_00_setup.md)). None is changed here.
 
 This phase, on 5 December 2026, comes after the Phase 2 descriptive results and before any model is fitted or any clustering is run. It adds two settings that the rules left open: models are fitted by MAP, and one seeded generator draws every random seed and bootstrap sample for the k-means stability check. Phase 2's autumn peak changed no method; it is handled by the existing holdout pass mark and recorded as a high-risk assumption (A-007).
@@ -27,8 +25,6 @@ This phase, on 5 December 2026, comes after the Phase 2 descriptive results and 
 ---
 
 # Selected Methods
-
-<!-- One row per remaining question. Use the simplest method that answers it (Principle 2). Add a block below the table for any method that needs its settings explained. -->
 
 | Question | Method | Role |
 |----------|--------|------|
@@ -63,8 +59,6 @@ The settings of each method are in Analysis Rules; the reasons are in phase_00_s
 
 # Validation Plan for Phase 4
 
-<!-- Fix the first three lines before Phase 4 starts. -->
-
 **Primary comparison:** MBG/NBD predicted against actual holdout purchases under the two-part pass mark (total within ±10%; each repeat-purchase group of at least 100 customers between 0.8 and 1.2, not all on one side). If it passes, P(alive) from the full-period refit feeds revenue at risk; if it fails, the Model fallback applies.
 
 **Other comparisons:** BG/NBD alongside, the Gamma-Gamma check, the inactive rule against P(alive), k-means against RFM and every sensitivity check below. No significance test is run (Analysis Rules → Statistical tests), so no multiple-comparison correction is needed; each comparison is fixed in advance and reported as keeping or changing the main result's direction and rough size.
@@ -88,8 +82,6 @@ The settings of each method are in Analysis Rules; the reasons are in phase_00_s
 
 # Methods Considered and Not Used
 
-<!-- One line each: the method and why it was not used. -->
-
 - **Churn classifier (logistic regression, gradient boosting):** needs an observed churn label, which a business without contracts does not have; out of scope (planned for a later project).
 - **Survival analysis:** out of scope in Phase 0; the purchase model already gives a probability of still being active.
 - **Plain BG/NBD as the primary model:** gives every one-time buyer P(alive) = 1, which would understate revenue at risk; kept as a comparison.
@@ -103,8 +95,6 @@ The settings of each method are in Analysis Rules; the reasons are in phase_00_s
 
 # Limitations
 
-<!-- What the chosen methods cannot do with this data (for example, no causal reading without random assignment). -->
-
 - No causal reading: the data is observational and has no contact or campaign records, so no result shows what an action would change.
 - MAP gives point estimates only: P(alive), customer value and revenue at risk carry no interval.
 - P(alive) rests on the steady-rate assumption, which Phase 2's autumn peak puts at risk; the pass mark tests the predictions, not the assumption itself.
@@ -114,8 +104,6 @@ The settings of each method are in Analysis Rules; the reasons are in phase_00_s
 ---
 
 # Methods Explained
-
-<!-- The reasoning behind this phase's choices, written for a reviewer such as a hiring manager or a client's analyst (Playbook Part V → Reasoning in the Project Files). One block per method, rule or definition; state each point once, plainly. This is a decision record, not a tutorial: background on how a method works belongs in analyst-knowledge-base. Delete the example block if the phase used none. -->
 
 Methods fixed in Phase 0 are recorded in [phase_00_setup.md](phase_00_setup.md) → Methods Explained. This phase adds two settings.
 
@@ -134,8 +122,6 @@ Methods fixed in Phase 0 are recorded in [phase_00_setup.md](phase_00_setup.md) 
 ---
 
 # AI Assistance
-
-<!-- Principle 9: record which parts of this phase an AI tool drafted or wrote, and how each was checked against the files or outputs. One row per part; write "None" if no AI tool was used. -->
 
 | Part | What the AI tool did | How it was checked |
 |------|----------------------|--------------------|
@@ -161,7 +147,5 @@ Proceed only when:
 ---
 
 # Phase Outcome
-
-<!-- Two to four sentences: the methods chosen and what Phase 4 will run. -->
 
 Phase 4 fits MBG/NBD by MAP on the calibration period and checks it against the holdout pass mark; if it passes, the full-period refit gives P(alive) and, with Gamma-Gamma or its fallback, 26-week customer value. Revenue at risk is then sized on the value-risk grid by cell and RFM segment, and k-means is compared with the RFM segments. Every sensitivity check and the four reruns without the largest customers are fixed in the validation plan, with seed 42 for every random step.
