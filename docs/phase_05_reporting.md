@@ -8,9 +8,9 @@ This document records the deliverables produced in Phase 5 for the CRM / retenti
 
 | Field | Value |
 |--------|-------|
-| Status | In Progress |
+| Status | Complete |
 | Started | 2026-12-05 |
-| Completed | |
+| Completed | 2026-12-10 |
 | Owner | Taofeek Salami |
 | Branch | `phase-5-reporting` |
 
@@ -36,11 +36,11 @@ No customer-level data is published. The dashboard reads only the aggregated tab
 
 | Check | Date | Result |
 |-------|------|--------|
-| Assumption register review | | |
-| Secrets scan of the full Git history | | |
-| Clean re-run of every notebook | | |
-| Dashboard figures against the outputs | | |
-| `tools/check_figures.py` and `tools/check_publication.py` | | |
+| Assumption register review | 2026-12-10 | Every assumption's status matches the Phase 4 results; no change needed |
+| Secrets scan of the full Git history | 2026-12-10 | All 56 commits on every branch: no credential, key or `.env` file, no key or token patterns in any change, no data file or database, and no committed CSV with a Customer ID column |
+| Clean re-run of every notebook | 2026-12-10 | `tools/check_notebooks.py --execute`: all five notebooks run from a fresh kernel without errors; outputs and charts unchanged |
+| Dashboard figures against the outputs | 2026-12-09 | The saved `.twbx` read as XML: every figure in a title, KPI card or panel comes from a field, none is typed; each matches `outputs/` |
+| `tools/check_figures.py` and `tools/check_publication.py` | 2026-12-10 | Every figure in the README, executive summary and project page found in the outputs; no template comments, placeholders, local paths or unused scaffolding left |
 
 ---
 
@@ -112,43 +112,43 @@ The project is complete only when:
 
 ## Findings
 
-- [ ] Business objectives in PROJECT_INFO.md addressed, and every deliverable in the table complete
-- [ ] Every conclusion is supported by evidence, and recommendations are actionable
-- [ ] Executive summary written first; README, dashboard text and presentation built from it
-- [ ] Assumptions and limitations stated in the summary, dashboard and presentation notes
-- [ ] Each metric's name matches its definition
-- [ ] Every external figure has a linked source
+- [x] Business objectives in PROJECT_INFO.md addressed, and every deliverable in the table complete
+- [x] Every conclusion is supported by evidence, and recommendations are actionable
+- [x] Executive summary written first; README, dashboard text and presentation built from it
+- [x] Assumptions and limitations stated in the summary, dashboard and presentation notes
+- [x] Each metric's name matches its definition
+- [x] Every external figure has a linked source (none is used; every figure comes from the project's outputs)
 
 ## Charts and Dashboard
 
-- [ ] README finding charts drawn by `notebooks/05_report_charts.ipynb` and saved as `outputs/chart_*.png`, each with a row in `docs/charts.md`
-- [ ] Dashboard reviewed, including Chart Integrity (zero baselines, axes, filter scope, no typed figures)
-- [ ] Dashboard and report charts follow `docs/house_style.md` (1366 × 768 canvas, palette, tooltip settings), or the departure is recorded there
-- [ ] Dashboard preview saved as `assets/dashboard_preview.png`, labelled as a preview and linked to the live dashboard
+- [x] README finding charts drawn by `notebooks/05_report_charts.ipynb` and saved as `outputs/chart_*.png`, each with a row in `docs/charts.md`
+- [x] Dashboard reviewed, including Chart Integrity (zero baselines, axes, filter scope, no typed figures)
+- [x] Dashboard and report charts follow `docs/house_style.md` (1366 × 768 canvas, palette, tooltip settings), or the departure is recorded there
+- [x] Dashboard preview saved as `assets/dashboard_preview.png`, labelled as a preview and linked to the live dashboard
 
 ## Repository
 
-- [ ] Folder structure matches the README tree; SQL scripts, notebooks, outputs and the packaged workbook committed
-- [ ] Every notebook run from a restarted kernel; no debug cells or absolute local paths
-- [ ] Requirements file updated, with exact versions pinned
-- [ ] Raw data access documented (source, licence, checksum or warehouse snapshot); raw files not committed
-- [ ] `.gitignore` verified; no credentials committed, including in the full Git history
+- [x] Folder structure matches the README tree; SQL scripts, notebooks, outputs and the packaged workbook committed
+- [x] Every notebook run from a restarted kernel; no debug cells or absolute local paths
+- [x] Requirements file updated, with exact versions pinned
+- [x] Raw data access documented (source, licence, checksum or warehouse snapshot); raw files not committed
+- [x] `.gitignore` verified; no credentials committed, including in the full Git history
 
 ## Publication
 
-- [ ] `tools/check_figures.py` passes on README, project page and executive summary
-- [ ] `python3 tools/check_publication.py` passes: no template comments or placeholders left, no local paths, no private notes, no unused scaffolding in the repository
-- [ ] `docs/published_surfaces.md` filled in, each surface checked and dated
+- [x] `tools/check_figures.py` passes on README, project page and executive summary
+- [x] `python3 tools/check_publication.py` passes: no template comments or placeholders left, no local paths, no private notes, no unused scaffolding in the repository
+- [ ] `docs/published_surfaces.md` filled in, each surface checked and dated (after the merge, when the repository is public)
 
 ## Documentation
 
-- [ ] Methods Explained filled in for every method, rule or definition used in this phase
-- [ ] README updated: Progress, Reproducibility steps and Documentation table
-- [ ] AI Assistance filled in: what each AI tool did and how it was checked (Principle 9)
-- [ ] `python3 tools/check_phase.py 5` passes (adds figures in text and the publication check)
+- [x] Methods Explained filled in for every method, rule or definition used in this phase
+- [x] README updated: Progress, Reproducibility steps and Documentation table
+- [x] AI Assistance filled in: what each AI tool did and how it was checked (Principle 9)
+- [x] `python3 tools/check_phase.py 5` passes (adds figures in text and the publication check)
 
 ---
 
 # Phase Outcome
 
-<!-- Two to four sentences: what was published, what the checks found, and the project's status (complete, published, ongoing). -->
+The executive summary, README, report charts, Tableau dashboard, project page and presentation notes are complete, and every figure in them traces to the saved outputs. The full-history secret scan, the fresh-kernel run of every notebook and the publication checks passed. The project is complete; it is published once the repository is made public and the surfaces in `docs/published_surfaces.md` are updated.

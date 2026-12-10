@@ -4,7 +4,7 @@ CRM analysis of two years of UK online retail transactions: which customers to p
 
 Built with the Data Analysis Playbook v3.10.1.
 
-> **Status:** Phase 5 in progress. The findings below are final; the project page follows.
+> **Status:** Complete. Project page: [taofeeksalami.com/online-retail-crm-analytics](https://taofeeksalami.com/online-retail-crm-analytics/)
 
 ---
 
@@ -74,7 +74,7 @@ The data file is not stored in this repository; Reproducibility explains how to 
 - [x] Phase 2 — Business Analysis
 - [x] Phase 3 — Analytical Method Selection
 - [x] Phase 4 — Advanced Analytics & Modelling
-- [ ] Phase 5 — Reporting, Communication & Publication
+- [x] Phase 5 — Reporting, Communication & Publication
 
 ---
 

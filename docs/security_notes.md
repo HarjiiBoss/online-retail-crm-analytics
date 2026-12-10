@@ -33,7 +33,7 @@
 
 - [x] `.gitignore` verified: raw and processed data, `.env`, and DuckDB database files (`*.duckdb`, `*.duckdb.wal`) are ignored
 - [x] Raw data excluded where appropriate: the Excel file is linked into `data/raw/` and ignored; only `SOURCE.txt` and `SHA256SUMS.txt` are committed
-- [ ] Processed data reviewed before commit: checked at each phase close
+- [x] Processed data reviewed before commit: checked at each phase close
 - [x] Large files handled appropriately: the pre-commit hook blocks files over 5 MB
 - [x] License requirements reviewed
 
@@ -52,17 +52,17 @@
 | Risk | Potential Impact | Mitigation | Status |
 |------|------------------|------------|--------|
 | A processed file or DuckDB database holding every row is committed | The full dataset is republished from this repository | `data/processed/*`, `*.duckdb` and `*.duckdb.wal` ignored; files staged by name; 5 MB hook | Controlled |
-| Customer-level tables (one row per customer) saved to `outputs/` | Customer IDs with values are published with the results | Only aggregated tables go to `outputs/`; checked at each phase close | Open, checked each phase |
+| Customer-level tables (one row per customer) saved to `outputs/` | Customer IDs with values are published with the results | Only aggregated tables go to `outputs/`; checked at each phase close | Controlled: no committed CSV has a Customer ID column (2026-12-10) |
 
 ---
 
 # Final Security Checklist
 
-- [ ] Repository safe for publication
-- [ ] No sensitive files tracked by Git
-- [ ] Documentation reviewed
-- [ ] Dataset permissions confirmed
-- [ ] Project ready for public release
+- [x] Repository safe for publication: full-history secret scan passed (2026-12-10)
+- [x] No sensitive files tracked by Git
+- [x] Documentation reviewed
+- [x] Dataset permissions confirmed: CC BY 4.0, credited
+- [x] Project ready for public release
 
 ---
 

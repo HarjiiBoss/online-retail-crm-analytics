@@ -11,10 +11,10 @@
 | Industry | E-commerce |
 | Analytics Domain | CRM Analytics |
 | Project Type | Portfolio Project |
-| Status | Phase 4 complete |
+| Status | Complete |
 | Author | Taofeek Salami |
 | Date Created | 2026-12-04 |
-| Last Updated | 2026-12-06 |
+| Last Updated | 2026-12-10 |
 
 ---
 
@@ -177,16 +177,16 @@ The actions are standard CRM practice, not findings; Phase 2 reports each segmen
 
 # Expected Deliverables
 
-- [ ] README
-- [ ] Executive Summary
-- [ ] SQL Scripts
-- [ ] Python Notebooks
-- [ ] Dashboard
-- [ ] Presentation
-- [ ] Data Dictionary
-- [ ] Cleaning Log
-- [ ] Assumption Register
-- [ ] Project Glossary
+- [x] README
+- [x] Executive Summary
+- [x] SQL Scripts
+- [x] Python Notebooks
+- [x] Dashboard
+- [x] Presentation
+- [x] Data Dictionary
+- [x] Cleaning Log
+- [x] Assumption Register
+- [x] Project Glossary
 
 ---
 
@@ -386,7 +386,7 @@ This table is the Phase 0 snapshot. Validation results are tracked in [docs/assu
 - [x] Phase 2 — Business Analysis
 - [x] Phase 3 — Analytical Method Selection
 - [x] Phase 4 — Advanced Analytics & Modelling
-- [ ] Phase 5 — Reporting, Communication & Publication
+- [x] Phase 5 — Reporting, Communication & Publication
 
 ---
 
