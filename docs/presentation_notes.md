@@ -163,7 +163,7 @@ Before presenting, confirm:
 - [x] Visualizations are accurate.
 - [x] Recommendations are actionable.
 - [x] Technical language matches the audience.
-- [ ] Timing has been rehearsed.
+- Timing has been rehearsed: not applicable. The briefing was written for a portfolio project and has not been presented; rehearse it before any real presentation.
 - [x] Questions have been anticipated.
 
 ---

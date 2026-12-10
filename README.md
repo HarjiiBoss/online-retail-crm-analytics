@@ -47,7 +47,7 @@ Interactive version on Tableau Public: [Revenue at Risk: Online Retail CRM](http
 
 - **Primary metric:** revenue at risk, each customer's net revenue over the last year weighted by the model's probability that they are no longer active; an upper bound.
 - **Methods:** RFM segmentation and cohort retention in SQL; an inactivity rule from repeat customers' gaps between purchases; MBG/NBD and Gamma-Gamma for P(alive) and customer value, checked on a holdout period against a pass mark set in advance; k-means clustering compared with the RFM segments.
-- **Rules:** every definition and threshold was fixed and committed before the data file was opened ([PROJECT_INFO.md → Analysis Rules](PROJECT_INFO.md#analysis-rules)).
+- **Rules:** the definitions and thresholds were committed before the data file was opened. Three revisions followed the Phase 1 quality checks, before any outcome figure was computed: the Copies and Reversed purchases rules (1.2), a same-price condition for reversals (1.3) and three KPI definitions (1.4); each is recorded with its reason in [PROJECT_INFO.md → Revision History](PROJECT_INFO.md#revision-history).
 - **Stack:** SQL in DuckDB; Python (pandas, PyMC-Marketing, scikit-learn); Tableau Public.
 
 Full scoping (hypotheses, metric definitions, scope, risks and assumptions): [PROJECT_INFO.md](PROJECT_INFO.md)

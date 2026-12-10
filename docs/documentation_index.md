@@ -14,16 +14,16 @@
 | cleaning_log.md | Data cleaning decisions | ☑ Complete | 2026-12-10 |
 | security_notes.md | Security and data handling | ☑ Complete | 2026-12-10 |
 | tableau_blueprint.md | Dashboard planning | ☑ Complete | 2026-12-10 |
-| house_style.md | Colours, fonts, canvas and tooltips for the dashboard and report charts | ☑ Complete | 2026-12-09 |
-| phase_00_setup.md | Phase 0 documentation | ☑ Complete | 2026-12-04 |
-| phase_01_data_preparation.md | Phase 1 documentation | ☑ Complete | 2026-12-05 |
-| phase_02_business_analysis.md | Phase 2 documentation | ☑ Complete | 2026-12-05 |
-| phase_03_method_selection.md | Phase 3 documentation | ☑ Complete | 2026-12-05 |
-| phase_04_advanced_analysis.md | Phase 4 documentation | ☑ Complete | 2026-12-05 |
+| house_style.md | Colours, fonts, canvas and tooltips for the dashboard and report charts | ☑ Complete | 2026-12-10 |
+| phase_00_setup.md | Phase 0 documentation | ☑ Complete | 2026-12-10 |
+| phase_01_data_preparation.md | Phase 1 documentation | ☑ Complete | 2026-12-10 |
+| phase_02_business_analysis.md | Phase 2 documentation | ☑ Complete | 2026-12-10 |
+| phase_03_method_selection.md | Phase 3 documentation | ☑ Complete | 2026-12-10 |
+| phase_04_advanced_analysis.md | Phase 4 documentation | ☑ Complete | 2026-12-10 |
 | phase_05_reporting.md | Phase 5 documentation | ☑ Complete | 2026-12-10 |
-| executive_summary.md | Executive summary | ☑ Complete | 2026-12-06 |
-| presentation_notes.md | Presentation planning | ☑ Complete | 2026-12-09 |
-| published_surfaces.md | Every place the findings appear outside the repository | ◐ In Progress | 2026-12-10 |
+| executive_summary.md | Executive summary | ☑ Complete | 2026-12-10 |
+| presentation_notes.md | Presentation planning | ☑ Complete | 2026-12-10 |
+| published_surfaces.md | Every place the findings appear outside the repository | ☑ Complete | 2026-12-10 |
 | charts.md | Chart register: every kept chart, its relationship and chart type | ☑ Complete | 2026-12-10 |
 
 ---
