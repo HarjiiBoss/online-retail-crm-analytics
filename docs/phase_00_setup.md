@@ -53,7 +53,7 @@ The Analysis Rules were agreed in four groups and committed in three commits on 
 | Python | Version in a project virtual environment (`.venv`), packages from `requirements.txt` |
 | Database / warehouse | DuckDB, run inside the Python process; any database file is kept in `data/processed/` and ignored by Git (`*.duckdb`, `*.duckdb.wal`) |
 | Authentication | None needed: the data is a downloaded public file |
-| Configuration | `.env` (not committed) holds local settings. `.env.example` is committed as a template |
+| Configuration | None: the project reads no settings, so `.env` and `.env.example` were removed in Phase 5 |
 | Connection test | Test install on 4 December 2026 with Python 3.13.9: DuckDB 2.0.1 ran a `QUANTILE_CONT` query, and PyMC-Marketing 1.5.0 fitted MBG/NBD, BG/NBD and Gamma-Gamma on the library's own example data (not the project data) |
 
 ---
