@@ -10,7 +10,6 @@ scikit-learn==1.9.1
 pymc-marketing==1.5.0
 pymc-extras==0.16.0
 openpyxl==3.1.5
-python-dotenv==1.2.4
 
 # Notebooks and checks
 jupyterlab==4.6.7

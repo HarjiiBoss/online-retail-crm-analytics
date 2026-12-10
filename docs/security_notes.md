@@ -22,7 +22,7 @@
 
 # Environment Configuration
 
-- [x] `.env` file created (if required)
+- [x] `.env` file created (if required): not required, the project reads no settings
 - [x] `.env` included in `.gitignore`
 - [x] Secrets loaded securely: not applicable, the project uses no credentials
 - [x] Local environment tested
