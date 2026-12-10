@@ -2,8 +2,6 @@
 
 This register tracks every significant assumption in the project, from when it is made until it is validated, revised or retired. The Phase 0 snapshot is in [PROJECT_INFO.md](../PROJECT_INFO.md) → Initial Assumptions; this register is the version kept up to date. A status changes only after the check has actually been carried out.
 
-<!-- Keep assumptions separate from observations. Each status entry gives the date and the evidence, for example the query or notebook cell that checked it. -->
-
 | ID | Assumption | Category | Reason | Phase | Potential Impact | Validation Status | Owner |
 |----|------------|----------|--------|-------|------------------|-------------------|-------|
 | A-001 | Rules fixed in Phase 0 were not shaped by prior knowledge of this dataset's results | Analytical | The author analysed a copy of the 2010–2011 transactions in a withdrawn project, Online Retail II is widely used in published RFM and CLV analyses, and the AI assistant's training data may include them | 0 | Rules shaped by known results make the findings look stronger than they are | Not testable: a pre-specified decision; the exposure is disclosed in the blinding statement | Taofeek Salami |
@@ -17,13 +15,9 @@ This register tracks every significant assumption in the project, from when it i
 | A-010 | A cancellation from the same customer for the same product, quantity and price, dated after a purchase, reverses that purchase | Analytical | Reversed purchases are paired and left out (Analysis Rules → Reversed purchases); the data has no field linking a cancellation to its order | 1 | Pairing the wrong purchase would remove a real purchase or keep a reversed one; a different quantity cannot be paired, so partial cancellations still count against net revenue only | Partially Validated (4 December 2026): when pairing ignored price, 6,010 of 6,228 pairs had the same price on both lines and 218 did not (net £55,582.66). After revision 1.3 requires the same price, 6,023 pairs are formed and net to £0.00 (`outputs/reversed_pair_prices.csv`). Whether each pair is the order the customer cancelled cannot be confirmed | Taofeek Salami |
 | A-009 | All recent revenue of a customer who is gone is lost | Analytical | Revenue at risk is defined as an upper bound | 0 | Revenue at risk overstates the revenue that would actually be lost | Not testable: the data has no record of recovered customers; stated with every revenue at risk figure | Taofeek Salami |
 
-<!-- Category: Business, Data, Analytical or Technical. -->
-
 ---
 
 # High-Risk Assumptions
-
-<!-- Assumptions that would change the conclusion or recommendation if wrong. -->
 
 | ID | Reason for High Risk | Mitigation Plan |
 |----|----------------------|-----------------|

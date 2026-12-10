@@ -18,8 +18,6 @@ This document records the analyses run in Phase 4 and their results: the purchas
 
 # Work Done
 
-<!-- One row per notebook section, in the order run. Say which inputs were reconciled with Phase 2 before testing. -->
-
 | Section | Analysis | Method |
 |---------|----------|--------|
 | 4.1 Step 1: model inputs | Frequency, recency, T and holdout purchases for the 4,935 customers first seen in the calibration period (`sql/04_modelling.sql` steps 1 to 3) | SQL. Reconciled with `purchase_days`: 23,206 calibration purchases and 7,720 holdout purchases by these customers; recency never above T; T at least 1 |
@@ -46,15 +44,11 @@ This document records the analyses run in Phase 4 and their results: the purchas
 
 # Decision
 
-<!-- The outcome the rules fixed in Phase 0 give, in one or two sentences, including "collect more evidence" where that is the result. -->
-
 MBG/NBD passes the pass mark on the holdout, so its P(alive) and expected purchases are used for customer value and revenue at risk, and the Model fallback does not apply. Gamma-Gamma passes its check and is used for expected order value. k-means finds a stable grouping at k = 3, so the clusters are reported alongside the RFM segments.
 
 ---
 
 # Results
-
-<!-- One subsection per question, primary first. Effect sizes with confidence intervals before p-values; practical significance against the threshold set in advance; corrected and exploratory comparisons kept apart. -->
 
 ## How much revenue sits with customers of high value and high risk?
 
@@ -137,8 +131,6 @@ This reading uses the evidence levels of the results above: P(alive), customer v
 
 # Robustness and Sensitivity
 
-<!-- Every check from the Validation Plan, reported whatever its result. Sensitivity checks do not replace the main result. -->
-
 | Analysis | Result | Same decision? |
 |----------|--------|----------------|
 | P(alive) by hand for three customers (validation plan) | The formula matches the library exactly (difference 0.0) for the first one-time buyer (0.9266), the first customer at the median repeat frequency (0.9464) and the heaviest buyer (0.9984) (`outputs/palive_hand_check.csv`) | Yes: the library computes P(alive) as the formula defines it |
@@ -159,8 +151,6 @@ This reading uses the evidence levels of the results above: P(alive), customer v
 
 ## Validity
 
-<!-- Assumptions the results depend on that the data cannot confirm, each with its register ID. -->
-
 - **A customer-day is one buying occasion (A-004).** The model passes either way, but revenue at risk is 36.3% higher when purchases are counted as invoices.
 - **First purchase in the data is the first with the business (A-005).** Not testable; refitting without warm-up customers raises revenue at risk for the same customers by 28.3%.
 - **Steady buying rate while active (A-007).** The holdout covers the autumn peak and the model passes, but the assumption itself is not tested; P(alive) taken in December, after the peak, may read the post-peak quiet as drop-out.
@@ -169,8 +159,6 @@ This reading uses the evidence levels of the results above: P(alive), customer v
 - **Point estimates only.** MAP fits give no interval on P(alive), customer value or revenue at risk; the sensitivity checks are the only measure of how far they could move.
 
 ## What the Results Do Not Show
-
-<!-- What a reader might take from the results that they do not support: causes, effects of a change, outcomes outside the data. -->
 
 - Revenue at risk is not a forecast of revenue that will be lost: it weights recent revenue by the probability that a customer has stopped, assumes none would be recovered, and says nothing about next year's revenue from customers who stay.
 - No result shows that contacting a customer would change their behaviour; the data has no contact or campaign records.
@@ -181,8 +169,6 @@ This reading uses the evidence levels of the results above: P(alive), customer v
 ---
 
 # Methods Explained
-
-<!-- The reasoning behind this phase's choices, written for a reviewer such as a hiring manager or a client's analyst (Playbook Part V → Reasoning in the Project Files). One block per method, rule or definition; state each point once, plainly. This is a decision record, not a tutorial: background on how a method works belongs in analyst-knowledge-base. Delete the example block if the phase used none. -->
 
 ### Priors for the MAP fits
 
@@ -205,8 +191,6 @@ This reading uses the evidence levels of the results above: P(alive), customer v
 ---
 
 # AI Assistance
-
-<!-- Principle 9: record which parts of this phase an AI tool drafted or wrote, and how each was checked against the files or outputs. One row per part; write "None" if no AI tool was used. -->
 
 | Part | What the AI tool did | How it was checked |
 |------|----------------------|--------------------|
@@ -251,7 +235,5 @@ Proceed only when:
 ---
 
 # Phase Outcome
-
-<!-- Two to four sentences: the decision, how firmly the checks support it, and what Phase 5 reports. -->
 
 MBG/NBD passed its holdout check, so P(alive), customer value and revenue at risk come from the model: £242,647.85 of the past year's revenue, 3.04%, sits with customers who are probably no longer active, rising to as much as £330,813.46 under the sensitivity checks, and most of it sits with lower-risk customers rather than a short high-risk list. Every rule-based decision (pass mark, Gamma-Gamma check, chosen k) held in every sensitivity check. Phase 5 reports revenue at risk with that range, the protect, win-back and onboarding actions by segment and cluster, and the limits above.

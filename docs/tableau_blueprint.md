@@ -98,7 +98,7 @@ Fixed size, 1366 × 768 px (`docs/house_style.md` → Dashboard Canvas and Layou
 +------------------+------------------+------------------+-----------------+
 | 05 Revenue at risk by segment         | 07 Value-risk grid (2 x 2)       |
 | (sorted bar, Hibernating gold)        | (highlight table)                |
-|                                       |                                  |
+|                                       | (no gold mark)                   |
 +---------------------------------------+-----------------+----------------+
 | 06 Monthly customer revenue           | Insight         | Recommendation |
 | (line, Novembers gold)                | (3 bullets)     | (3 bullets)    |

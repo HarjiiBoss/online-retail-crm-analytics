@@ -1,7 +1,5 @@
 # Online Retail CRM Analytics: Segmentation, Retention & Customer Value
 
-<!-- Project charter. This is the one place where the Phase 0 scoping decisions are recorded: business question, hypotheses, metrics, decision rules, scope, risks and assumptions. Other documents link here instead of repeating them. -->
-
 ---
 
 # Project Overview
@@ -55,8 +53,6 @@ Which customers should the CRM team protect, win back or leave alone, and how mu
 ---
 
 # Analysis Rules
-
-<!-- For observational projects (no randomised change), in place of Decision Rules above. Set before any query or notebook returns outcome data (Playbook Part II, Phase 0 → Analysis Rules for Observational Projects). Typical rules: minimum segment size, how many comparisons are corrected and how, the size of difference worth acting on. Every rule has its reason; a judgement call is stated as one. Delete this section for experiments. -->
 
 Set before any outcome data was examined.
 
@@ -223,8 +219,6 @@ The actions are standard CRM practice, not findings; Phase 2 reports each segmen
 | Inactive customer rate (secondary) | How many customers have been silent longer than T, the gap that 9 in 10 repeat customers' usual gaps fall within | Rule-based; T from repeat customers' median gaps, 90th percentile; 75th and 95th as sensitivity checks |
 | Net customer revenue (supporting) | What a customer spent, after cancellations | RFM monetary value, value-risk grid value, base of revenue at risk |
 | Order value (supporting, model input) | The value of one purchase | Gamma-Gamma input only: each customer's mean over repeat purchases |
-
-<!-- For each metric, add a block answering the ten questions of the Business Metric Design Framework (Playbook Principle 6). Phase 2 checks the unit, denominator and time window. -->
 
 ## Revenue at risk (primary)
 

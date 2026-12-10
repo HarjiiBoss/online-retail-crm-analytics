@@ -108,8 +108,7 @@ The data file is not stored in this repository; Reproducibility explains how to 
 online-retail-crm-analytics/
 ├── assets/            # Images used in documentation
 ├── data/
-│   ├── raw/           # Downloaded data (not committed)
-│   └── processed/     # Cleaned outputs (not committed)
+│   └── raw/           # Checksum and source notes; the downloaded file is not committed
 ├── docs/              # Phase documents, registers and notes
 ├── notebooks/         # Jupyter notebooks, run in numbered order
 ├── outputs/           # Finished charts (chart_*.png) and result tables

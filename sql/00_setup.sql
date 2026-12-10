@@ -4,11 +4,11 @@ Project      : Online Retail CRM Analytics: Segmentation, Retention & Customer V
 Repository   : online-retail-crm-analytics
 Author       : Taofeek Salami
 Date Created : 2026-12-04
-Last Updated : 2026-12-04
+Last Updated : 2026-12-10
 
 Phase        : Phase 0 - Scoping & Project Setup
 Purpose      : Check that the DuckDB database holds the expected tables.
-Status       : Draft
+Status       : Final
 
 Business Question
 -----------------

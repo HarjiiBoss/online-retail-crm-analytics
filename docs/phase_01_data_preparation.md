@@ -1,7 +1,5 @@
 # Phase 1 — Data Loading, Cleaning & Exploration
 
-<!-- This document records all activities completed during **Phase 1 — Data Loading, Cleaning & Exploration**. The objective of this phase is to understand the available evidence, evaluate data quality, prepare the dataset for analysis, and generate initial hypotheses. -->
-
 ---
 
 # Phase Objective
@@ -135,8 +133,6 @@ Summary:
 
 # Cleaning Decisions
 
-Summarize the major cleaning activities performed during this phase.
-
 | Activity | Reason | Related Documentation |
 |----------|--------|-----------------------|
 | Non-product stock codes listed and flagged (postage and carriage, manual and adjustment entries, discounts, fees, commission, bank charges, samples, test products, gift vouchers); `DCGS…`, PADS, SP1002 and 47503J kept as products | Analysis Rules → Valid product line | Cleaning Log |
@@ -251,8 +247,6 @@ Not done in Phase 1. Behaviour features are combined in the k-means clustering i
 
 # Methods Explained
 
-<!-- The reasoning behind this phase's choices, written for a reviewer such as a hiring manager or a client's analyst (Playbook Part V → Reasoning in the Project Files). One block per method, rule or definition; state each point once, plainly. This is a decision record, not a tutorial: background on how a method works belongs in analyst-knowledge-base. Delete the example block if the phase used none. -->
-
 ### Copies
 
 - **Decision:** the 2009-2010 sheet's lines for 1 to 9 December 2010 are flagged `overlap_copy` after an `EXCEPT ALL` comparison found the two copies identical; within each sheet, every extra copy of a line repeated exactly on the eight source columns is flagged `duplicate_copy` (Analysis Rules → Copies).
@@ -280,8 +274,6 @@ Not done in Phase 1. Behaviour features are combined in the k-means clustering i
 ---
 
 # AI Assistance
-
-<!-- Principle 9: record which parts of this phase an AI tool drafted or wrote, and how each was checked against the files or outputs. One row per part; write "None" if no AI tool was used. -->
 
 | Part | What the AI tool did | How it was checked |
 |------|----------------------|--------------------|

@@ -1,7 +1,5 @@
 # Documentation Index
 
-<!-- This document serves as the central navigation page for all project documentation. It tracks the purpose, status, and location of each document created throughout the analytics project. -->
-
 ---
 
 # Documentation Status
@@ -138,8 +136,3 @@ Before publishing the project, confirm that:
 - [ ] Documentation matches the final analysis.
 - [ ] Repository is ready for public release.
 
----
-
-# Notes
-
-Use this section to record documentation decisions, structural changes, or references that affect multiple documents throughout the project.

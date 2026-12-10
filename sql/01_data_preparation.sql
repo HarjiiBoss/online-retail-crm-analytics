@@ -4,12 +4,12 @@ Project      : Online Retail CRM Analytics: Segmentation, Retention & Customer V
 Repository   : online-retail-crm-analytics
 Author       : Taofeek Salami
 Date Created : 2026-12-04
-Last Updated : 2026-12-04
+Last Updated : 2026-12-05
 
 Phase        : Phase 1 - Data Loading, Cleaning & Exploration
 Purpose      : Build the clean layer (clean_lines) and the customer table
                (customers) from the raw layer (raw_lines).
-Status       : Draft
+Status       : Final
 
 Business Question
 -----------------
