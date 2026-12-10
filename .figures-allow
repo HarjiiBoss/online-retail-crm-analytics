@@ -2,3 +2,5 @@
 # One figure per line, written as it appears in the text, then '#' and how it was derived. Example:
 #   £1.67M   # monthly_revenue_lost (139,130.85) x 12, Phase 3 notebook cell 14
 # List a figure only after checking the calculation. A typed or drifted figure is fixed, not listed.
+86.33%   # (98,834.53 + 110,649.22) / 242,647.85: the two lower-risk cells' revenue at risk over the total, outputs/revenue_at_risk_by_cell.csv
+1366×   # dashboard canvas width in pixels (1366 × 768), a design setting, not a result
