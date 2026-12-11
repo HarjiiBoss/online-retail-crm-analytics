@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Taofeek Salami — Revenue at Risk: Online Retail CRM</title>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Anybody:wght@700;800;900&family=DM+Mono:wght@300;400;500&family=Public+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
   <style>
     :root {
       --bg: #0d0f14;
@@ -26,7 +26,7 @@
     body {
       background: var(--bg);
       color: var(--text);
-      font-family: 'DM Sans', sans-serif;
+      font-family: 'Public Sans', sans-serif;
       font-weight: 300;
       line-height: 1.7;
       overflow-x: hidden;
@@ -54,16 +54,6 @@
       z-index: 1;
     }
 
-    header::after {
-      content: '';
-      position: absolute;
-      top: -10%;
-      right: -5%;
-      width: 700px;
-      height: 700px;
-      background: radial-gradient(circle, rgba(126,184,201,0.08) 0%, transparent 70%);
-      pointer-events: none;
-    }
 
     .hero-tag {
       font-family: 'DM Mono', monospace;
@@ -76,7 +66,7 @@
     }
 
     h1 {
-      font-family: 'Playfair Display', serif;
+      font-family: 'Anybody', sans-serif;
       font-size: clamp(2.5rem, 5vw, 5rem);
       font-weight: 900;
       line-height: 1.05;
@@ -205,7 +195,7 @@
     }
 
     h2 {
-      font-family: 'Playfair Display', serif;
+      font-family: 'Anybody', sans-serif;
       font-size: clamp(1.8rem, 3vw, 2.8rem);
       font-weight: 700;
       margin-bottom: 2rem;
@@ -239,7 +229,7 @@
     }
 
     .kpi-value {
-      font-family: 'Playfair Display', serif;
+      font-family: 'Anybody', sans-serif;
       font-size: 1.8rem;
       font-weight: 900;
       color: var(--accent);
@@ -327,7 +317,7 @@
     }
 
     .finding-title {
-      font-family: 'Playfair Display', serif;
+      font-family: 'Anybody', sans-serif;
       font-size: 1.1rem;
       font-weight: 700;
       color: var(--text);
@@ -345,7 +335,7 @@
     .finding-body .good   { color: var(--green); font-weight: 500; }
 
     .finding-number {
-      font-family: 'Playfair Display', serif;
+      font-family: 'Anybody', sans-serif;
       font-size: 2.5rem;
       font-weight: 900;
       color: var(--border);
@@ -380,7 +370,7 @@
     }
 
     .insight-number {
-      font-family: 'Playfair Display', serif;
+      font-family: 'Anybody', sans-serif;
       font-size: 2rem;
       font-weight: 900;
       color: var(--accent);
@@ -396,7 +386,7 @@
     }
 
     .insight-title {
-      font-family: 'Playfair Display', serif;
+      font-family: 'Anybody', sans-serif;
       font-size: 1rem;
       font-weight: 700;
       color: var(--text);
@@ -443,7 +433,7 @@
     }
 
     .process-title {
-      font-family: 'Playfair Display', serif;
+      font-family: 'Anybody', sans-serif;
       font-size: 1rem;
       font-weight: 700;
       color: var(--text);
@@ -459,7 +449,7 @@
     .data-note {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-left: 3px solid var(--accent2);
+      border: 1px solid var(--accent2);
       padding: 1.5rem 2rem;
       margin-top: 2rem;
     }
@@ -479,7 +469,7 @@
     .deliverable-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-left: 3px solid var(--accent2);
+      border: 1px solid var(--accent2);
       padding: 2rem;
       display: flex;
       align-items: flex-start;
@@ -494,7 +484,7 @@
     .deliverable-card:hover { background: var(--surface2); }
 
     .deliverable-icon {
-      font-family: 'Playfair Display', serif;
+      font-family: 'Anybody', sans-serif;
       font-size: 2.5rem;
       font-weight: 900;
       color: var(--accent2);
@@ -513,7 +503,7 @@
     }
 
     .deliverable-title {
-      font-family: 'Playfair Display', serif;
+      font-family: 'Anybody', sans-serif;
       font-size: 1.1rem;
       font-weight: 700;
       color: var(--text);
@@ -555,7 +545,7 @@
       z-index: 1;
     }
 
-    .footer-name { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--accent); }
+    .footer-name { font-family: 'Anybody', sans-serif; font-size: 1rem; color: var(--accent); }
     .footer-links { display: flex; gap: 1.5rem; }
 
     .footer-link {
@@ -582,7 +572,7 @@
     @media (max-width: 640px) {
       .insight-item { grid-template-columns: 1fr; gap: 1rem; }
     }
-      code { font-family: 'DM Mono', monospace; font-size: 0.85em; color: var(--accent2); }
+      code { font-family: 'DM Mono', monospace; font-size: 0.9em; color: var(--accent2); }
   
     /* Accessibility (audit items 1, 2, 3) */
     a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
@@ -592,13 +582,16 @@
       *, *::before, *::after { animation: none !important; transition: none !important; }
       .reveal { opacity: 1; transform: none; }
     }
+  
+    /* Type and layout (audit items 9, 12) */
+    h1, h2 { font-weight: 900; letter-spacing: -0.01em; }
+    .tool-line { font-size: 0.95rem; color: var(--muted); margin: 1.2rem 0 0; max-width: 60ch; }
   </style>
 </head>
 <body>
 
 <!-- ═══ HERO ═══ -->
 <header>
-  <div class="hero-tag">SQL · Python · Tableau · 5,839 Customers · Project 11</div>
   <h1>Revenue at Risk<br/><span class="accent">Online Retail</span><br/>CRM</h1>
 
   <div class="hero-meta">
@@ -644,7 +637,6 @@
 
   <!-- ═══ RESULT SNAPSHOT ═══ -->
   <section>
-    <div class="section-label reveal">Result Snapshot</div>
     <h2 class="reveal">The Risk Is Spread Across Many Customers, So Act by Segment</h2>
 
     <div class="kpi-grid reveal">
@@ -683,7 +675,6 @@
 
   <!-- ═══ DASHBOARD PREVIEW ═══ -->
   <section>
-    <div class="section-label reveal">Interactive Dashboard</div>
     <h2 class="reveal">How Much Is at Risk, and Where It Sits</h2>
     <p class="hero-bio reveal" style="margin-bottom: 2.5rem;">Built in Tableau Public from the aggregated result tables the notebooks save, so no customer-level data is published. It reads from top to bottom: the headline figures, revenue at risk by RFM segment, the value-risk grid, monthly customer revenue, and the insight and recommendation panels. It is a snapshot as of 10 December 2011, with no filters.</p>
 
@@ -695,7 +686,6 @@
 
   <!-- ═══ FINDINGS ═══ -->
   <section>
-    <div class="section-label reveal">Key Findings</div>
     <h2 class="reveal">What the Analysis Showed</h2>
 
     <div class="findings-grid reveal">
@@ -752,7 +742,6 @@
 
   <!-- ═══ RECOMMENDATIONS ═══ -->
   <section>
-    <div class="section-label reveal">Recommendations</div>
     <h2 class="reveal">What the CRM Team Should Do</h2>
 
     <div class="insights-list reveal">
@@ -828,7 +817,6 @@
 
   <!-- ═══ PROCESS ═══ -->
   <section>
-    <div class="section-label reveal">Methodology</div>
     <h2 class="reveal">6-Phase End-to-End Workflow</h2>
 
     <div class="process-grid reveal">
