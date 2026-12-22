@@ -13,6 +13,8 @@ Reproducibility Standard). Two modes:
     - error outputs (a traceback saved in the notebook)
     - absolute local paths in code (/Users/..., /home/..., C:\\Users\\...), which break on any
       other machine and expose your folder names
+    - outputs that change on every run, such as an object's memory address ("<... at 0x...>"),
+      so the notebook differs after each re-run with nothing changed
 
   --execute (slow, run by hand at the end of each phase). Runs every notebook from a fresh
     kernel, top to bottom, on an in-memory copy, and reports the first cell that fails.
@@ -36,6 +38,8 @@ from pathlib import Path
 
 # Absolute paths that only exist on one machine. Matched in code cells only.
 LOCAL_PATH = re.compile(r"""(["'])(/Users/|/home/|[A-Za-z]:\\\\Users\\\\)""")
+# An object printed without a readable form shows its memory address, which differs on every run.
+MEMORY_ADDRESS = re.compile(r"<[^<>\n]* at 0x[0-9a-fA-F]{6,}>")
 
 
 def code_cells(nb):
@@ -72,6 +76,11 @@ def static_problems(path):
         for out in cell.get("outputs", []):
             if out.get("output_type") == "error":
                 problems.append(f"cell {pos}: saved error output ({out.get('ename', 'error')})")
+            shown = "".join(out.get("text", [])) + "".join(out.get("data", {}).get("text/plain", []))
+            match = MEMORY_ADDRESS.search(shown)
+            if match:
+                problems.append(f"cell {pos}: output changes on every run ({match.group(0)[:50]}); "
+                                f"end the line with ; or assign the result (_ = ...) so nothing is printed")
         for line_no, line in enumerate(source.splitlines(), start=1):
             if LOCAL_PATH.search(line):
                 problems.append(f"cell {pos}, line {line_no}: absolute local path; "

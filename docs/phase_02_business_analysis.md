@@ -184,7 +184,7 @@ No chart is kept in Phase 2. The charts in `notebooks/03_business_analysis.ipynb
 ### Monthly KPI baseline
 
 - **Decision:** one row per calendar month with active customers (counted distinctly within the month), new customers (first purchase in the month), purchases, customer product revenue and average purchase value (customer product revenue ÷ purchases). Lines without a Customer ID and non-product lines are shown as separate business totals. December 2011 is flagged partial and left out of trend charts (Partial months rule).
-- **Alternatives considered:** weekly rows are too noisy at about 1,000 purchases a month; counting active customers across months would count the same customer many times.
+- **Alternatives considered:** weekly rows are too noisy at about 1,300 purchases a month; counting active customers across months would count the same customer many times.
 - **How to read the result:** the months describe when buying happened; they do not show why. A November peak in both years is carried to Phase 3 as a risk to the purchase model's steady-rate assumption (A-007).
 
 ---
