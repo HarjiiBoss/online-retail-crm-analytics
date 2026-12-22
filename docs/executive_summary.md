@@ -41,7 +41,7 @@ Many of the retailer's customers are wholesalers, according to the dataset's doc
 | An estimated £242,648 of the past year's revenue, 3.04% of revenue from customers who bought in that year, sits with customers who are probably no longer active. Counting purchases as invoices instead of days puts it 36% higher, at £330,813 | Treat revenue at risk as an estimate: it changes with how purchases are counted |
 | Only 37 of the 4,247 customers who bought in the past year are more likely gone than still buying. Most revenue at risk comes from many customers with a small risk each: Hibernating (£76,331, 31.46%) and At risk (high value) (£67,808, 27.95%) hold the most | Act by segment, not on a short list of high-risk accounts |
 | The purchase model was checked on six months it had not seen: it predicted 7,591 purchases against 7,720 actual (ratio 0.983), and every customer group was within the limits set before the test | Its estimates of who is still active can be used to rank customers |
-| A simple rule ("no purchase for more than 281 days") calls 31.85% of customers inactive; the model rates only 217 customers (3.72%) as more likely gone than active, and the two agree for 71.48% of customers | The rule overstates who has left; rank risk with the model |
+| A simple rule ("no purchase for more than 281 days") calls 31.85% of customers inactive; the model rates only 217 customers (3.72%) as more likely gone than active, and the two agree for 71.48% of customers | The rule flags far more customers than the model does, and the data cannot show who has really left; rank risk with the model, which passed its holdout check |
 | One-time buyers are far more often inactive than repeat buyers (60.95% against 20.23%), and a median 20.27% of a month's new customers buy again the next month. Clustering finds 1,409 newer customers (median 127 days since their first purchase) spread across six RFM segments | The second purchase is the step to support, whatever segment a new customer falls in |
 | Customer revenue was highest in November in both years | Contact plans and results should be read against the autumn peak |
 
@@ -55,14 +55,14 @@ Many of the retailer's customers are wholesalers, according to the dataset's doc
 | Give the 224 At risk (high value) customers a personal win-back contact | Targets the segment with the highest share of its own revenue at risk (13.95%) |
 | Use low-cost automated reactivation for the 1,476 Hibernating customers, and only a low-cost test for the 1,589 Lapsed customers | Covers the largest pool of revenue at risk (£76,331) without spending on customers who bought nothing in the past year |
 | Run second-purchase onboarding for customers in their first months, whatever their RFM segment | Addresses the drop after the first purchase among newer customers |
-| Rank customers for retention work by the model's probability of still being active, refreshed with each month's data | Replaces a rule that marks many still-active customers as gone |
+| Rank customers for retention work by the model's probability of still being active, refreshed with each month's data | Replaces a rule that marks many customers as inactive whom the model rates as probably still active |
 | Record a Customer ID on more sales | 13.49% of product revenue cannot be linked to a customer, so it cannot be segmented or retained |
 
 ---
 
 # Expected Business Impact
 
-The analysis sizes what is at stake; it cannot say how much a contact would recover, because the data has no contact or campaign records. Revenue at risk is estimated at £242,648 of the past year's revenue; counting purchases as invoices instead of days gives an estimate of £330,813, 36% higher. Either figure is an upper bound on the recent revenue the recommendations aim to protect, because it assumes none of it would come back without action. Focusing retention spend on Champions, At risk (high value) and Hibernating directs it to the customers who hold most of the revenue and most of the revenue at risk, and moves low-value, long-silent customers to low-cost contact.
+The analysis sizes what is at stake; it cannot say how much a contact would recover, because the data has no contact or campaign records. Revenue at risk is estimated at £242,648 of the past year's revenue; counting purchases as invoices instead of days gives an estimate of £330,813, 36% higher. If the model's probabilities are right, either figure is an upper bound on the recent revenue the recommendations aim to protect, because it assumes none of it would come back without action. Focusing retention spend on Champions, At risk (high value) and Hibernating directs it to the customers who hold most of the revenue and most of the revenue at risk, and moves low-value, long-silent customers to low-cost contact.
 
 ---
 

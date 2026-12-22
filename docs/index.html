@@ -643,7 +643,7 @@
       <div class="kpi-card">
         <div class="kpi-label">Revenue at Risk</div>
         <div class="kpi-value">£242,648</div>
-        <div class="kpi-context">an upper bound · 3.04% of the past year's revenue</div>
+        <div class="kpi-context">an estimate · 3.04% of the past year's revenue</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Counting Invoices Instead of Days</div>
@@ -693,7 +693,7 @@
       <div class="finding-card">
         <div class="finding-category">Revenue at Risk</div>
         <div class="finding-title">An Estimated £242,648 Sits With Customers Who Are Probably Gone</div>
-        <div class="finding-body">An estimated <strong>£242,648</strong> of the past year's revenue, 3.04% of revenue from customers who bought in that year. Counting purchases as invoices instead of days puts it 36% higher, at £330,813; either figure is an upper bound.</div>
+        <div class="finding-body">An estimated <strong>£242,648</strong> of the past year's revenue, 3.04% of revenue from customers who bought in that year. Counting purchases as invoices instead of days puts it 36% higher, at £330,813; either figure is an upper bound if the model's probabilities are right.</div>
         <div class="finding-number">01</div>
       </div>
 
@@ -720,7 +720,7 @@
 
       <div class="finding-card">
         <div class="finding-category">Rule Against Model</div>
-        <div class="finding-title">A Simple Inactivity Rule Overstates Who Has Left</div>
+        <div class="finding-title">A Simple Inactivity Rule Flags Far More Customers Than the Model</div>
         <div class="finding-body">“No purchase for more than 281 days” calls <strong>31.85%</strong> of customers inactive; the model rates 217 customers (3.72%) as more likely gone than active, and the two agree for 71.48% of customers.</div>
         <div class="finding-number">05</div>
       </div>
@@ -797,7 +797,7 @@
         </div>
         <div class="insight-right">
           <div class="insight-title">Rank Customers by the Model, Refreshed Monthly</div>
-          <div class="insight-text">Use each customer's probability of still being active, refreshed with each month's data, instead of a rule that marks many still-active customers as gone.</div>
+          <div class="insight-text">Use each customer's probability of still being active, refreshed with each month's data, instead of a rule that marks many customers as inactive whom the model rates as probably still active.</div>
         </div>
       </div>
 
