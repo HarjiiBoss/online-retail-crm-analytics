@@ -68,7 +68,7 @@ Expected Business Impact
 |-------|---------|-------------|
 | 1 | Title and question | Which customers to protect, win back or leave alone, and how much revenue sits with customers who are probably no longer active |
 | 2 | Context | Two years of invoice lines from a UK-based online retailer; customers have no contract, so they stop ordering without notice |
-| 3 | How much is at risk (KPI row) | An estimated £242,648, 3.04% of the past year's revenue; an upper bound |
+| 3 | How much is at risk (KPI row) | An estimated £242,648, 3.04% of the past year's revenue; an upper bound if the model's probabilities are right |
 | 4 | Why the model can be trusted | On six months it had not seen, it predicted 7,591 purchases against 7,720 actual |
 | 5 | Where the risk sits (segment chart and grid) | Hibernating (£76,331) and At risk (high value) (£67,808) hold the most; only 37 of 4,247 customers are individually high risk |
 | 6 | Where the value sits | The 993 Champions hold 67.56% of the past year's revenue |
@@ -96,7 +96,7 @@ Expected Business Impact
 
 - RFM segments group customers by how recently, how often and how much they bought in the past year.
 - A purchase model (MBG/NBD) gives each customer a probability of still being active, P(alive). It was checked on a six-month holdout against a pass mark written before the test.
-- Revenue at risk weights each customer's past-year revenue by the chance they are no longer active, 1 − P(alive). It assumes none of that revenue comes back without action, so it is an upper bound.
+- Revenue at risk weights each customer's past-year revenue by the chance they are no longer active, 1 − P(alive). It assumes none of that revenue comes back without action, so it is an upper bound if the model's probabilities are right.
 
 ---
 
@@ -137,7 +137,7 @@ Expected Business Impact
 | Question | Response |
 |----------|----------|
 | Why not use a simple "no purchase for X days" rule? | The 281-day rule calls 1,654 customers inactive whom the model still rates 0.5 or more; many are slow buyers for whom a long silence is normal. The rule and the model agree for 71.48% of customers |
-| Why is revenue at risk an upper bound? | It assumes a customer who has gone takes all of their recent revenue with them, and that none of it comes back without action |
+| Why is revenue at risk an upper bound? | It assumes a customer who has gone takes all of their recent revenue with them, and that none of it comes back without action. It is an upper bound only if the model's probabilities are right: counting purchases as invoices changes them and gives £330,813 |
 | Why does the figure change with how purchases are counted? | Counting invoices instead of days gives the model more purchases per customer; revenue at risk rises 36%, to £330,813. Treat either figure as an estimate that depends on how purchases are counted |
 | If only 37 customers are high risk, why act at all? | 86.33% of revenue at risk sits with customers the cut-off calls lower risk: a small risk on a large account adds up |
 | Will contacting these customers bring them back? | The data cannot say. It has no contact or campaign records, so each contact should be tested against a control group before it is scaled |
@@ -147,7 +147,7 @@ Expected Business Impact
 
 # Risks During Presentation
 
-- Reading revenue at risk as money that will be lost: it is an estimate and an upper bound.
+- Reading revenue at risk as money that will be lost: it is an estimate, and an upper bound only if the model's probabilities are right.
 - Reading the segment actions as proven: no result shows that contacting a customer changes what they do.
 - Data limits: 13.49% of product revenue has no Customer ID, and the data covers one retailer over two years.
 

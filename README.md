@@ -18,11 +18,11 @@ Which customers should the CRM team protect, win back or leave alone, and how mu
 
 # Key Findings
 
-- **Revenue at risk is an estimated £242,648**, 3.04% of the past year's revenue from customers who bought in that year. Counting purchases as invoices instead of days puts it 36% higher, at £330,813; either figure is an upper bound.
+- **Revenue at risk is an estimated £242,648**, 3.04% of the past year's revenue from customers who bought in that year. Counting purchases as invoices instead of days puts it 36% higher, at £330,813; either figure is an upper bound if the model's probabilities are right.
 - **It is spread across many customers, not a few high-risk accounts:** only 37 of the 4,247 customers who bought in the past year are more likely gone than still buying. Hibernating (£76,331) and At risk (high value) (£67,808) hold the most revenue at risk.
 - **Revenue is concentrated:** the top 1% of customers hold 31.22% of net revenue over two years, and the 993 Champions hold 67.56% of the past year's revenue.
 - **The purchase model passed its holdout check:** on six months it had not seen, it predicted 7,591 purchases against 7,720 actual (ratio 0.983), and every customer group was within the limits set before the test.
-- **A simple inactivity rule overstates who has left:** "no purchase for more than 281 days" calls 31.85% of customers inactive; the model rates 217 customers (3.72%) as more likely gone than active.
+- **A simple inactivity rule flags far more customers than the model does:** "no purchase for more than 281 days" calls 31.85% of customers inactive; the model rates 217 customers (3.72%) as more likely gone than active.
 - **The second purchase is the weak step:** one-time buyers are inactive far more often than repeat buyers (60.95% against 20.23%), and a median 20.27% of a month's new customers buy again the next month.
 
 ![Hibernating customers hold the most revenue at risk: £76,331 of £242,648](outputs/chart_02_revenue_at_risk_by_segment.png)
@@ -45,7 +45,7 @@ Interactive version on Tableau Public: [Revenue at Risk: Online Retail CRM](http
 
 # Approach
 
-- **Primary metric:** revenue at risk, each customer's net revenue over the last year weighted by the model's probability that they are no longer active; an upper bound.
+- **Primary metric:** revenue at risk, each customer's net revenue over the last year weighted by the model's probability that they are no longer active; an upper bound if those probabilities are right.
 - **Methods:** RFM segmentation and cohort retention in SQL; an inactivity rule from repeat customers' gaps between purchases; MBG/NBD and Gamma-Gamma for P(alive) and customer value, checked on a holdout period against a pass mark set in advance; k-means clustering compared with the RFM segments.
 - **Rules:** the definitions and thresholds were committed before the data file was opened. Three revisions followed the Phase 1 quality checks, before any outcome figure was computed: the Copies and Reversed purchases rules (1.2), a same-price condition for reversals (1.3) and three KPI definitions (1.4); each is recorded with its reason in [PROJECT_INFO.md → Revision History](PROJECT_INFO.md#revision-history).
 - **Stack:** SQL in DuckDB; Python (pandas, PyMC-Marketing, scikit-learn); Tableau Public.
