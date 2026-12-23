@@ -33,6 +33,8 @@ Which customers should the CRM team protect, win back or leave alone, and how mu
 
 Full summary, with risks and next steps: [docs/executive_summary.md](docs/executive_summary.md)
 
+The case for a CRM manager in ten slides, plus backup: [docs/online_retail_crm_slides.pdf](docs/online_retail_crm_slides.pdf)
+
 ---
 
 # Dashboard
@@ -136,6 +138,7 @@ online-retail-crm-analytics/
 | [docs/tableau_blueprint.md](docs/tableau_blueprint.md) | Dashboard plan: question, KPIs, worksheets, layout and tooltips |
 | [docs/house_style.md](docs/house_style.md) | Colours, fonts, canvas and tooltips for the dashboard and report charts, with departures |
 | [docs/presentation_notes.md](docs/presentation_notes.md) | Briefing for presenting the findings to the CRM team |
+| [docs/online_retail_crm_slides.pdf](docs/online_retail_crm_slides.pdf) | The slides for a CRM manager: one action per segment, what is at stake, and the limits |
 | [docs/index.html](https://taofeeksalami.com/online-retail-crm-analytics/) | Project page (GitHub Pages) |
 | [docs/charts.md](docs/charts.md) | Register of kept charts, with the relationship each shows (Chart Selection) |
 | [docs/data_dictionary.md](docs/data_dictionary.md) | Definition of every column |

@@ -23,6 +23,7 @@
 | phase_05_reporting.md | Phase 5 documentation | ☑ Complete | 2026-12-10 |
 | executive_summary.md | Executive summary | ☑ Complete | 2026-12-22 |
 | presentation_notes.md | Presentation planning | ☑ Complete | 2026-12-22 |
+| online_retail_crm_slides.pdf | Slides for the CRM manager | ☑ Complete | 2026-12-23 |
 | published_surfaces.md | Every place the findings appear outside the repository | ☑ Complete | 2026-12-22 |
 | charts.md | Chart register: every kept chart, its relationship and chart type | ☑ Complete | 2026-12-10 |
 
@@ -63,6 +64,7 @@ Phase 5
     │
     ├── executive_summary.md
     ├── presentation_notes.md
+    ├── online_retail_crm_slides.pdf
     ├── tableau_blueprint.md
     ├── house_style.md
     ├── security_notes.md
